@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \hypersetup{pdftitle={Logarithmic asymptotics for the two-summand representation function},pdfauthor={Xiru An},pdfsubject={JSP-000084, Erdos problem 66}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -19,7 +19,7 @@
 \raggedbottom
 \title{Logarithmic asymptotics for the\\two-summand representation function}
 \author{Xiru An}
-\date{Version 3 \quad 20 December 2026}
+\date{Version 4 \quad 20 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -38,14 +38,61 @@ For each real $c>0$ there is an infinite $A\subseteq\Z_{>0}$ such that
                  \lim_{n\to\infty}\frac{r_A(n)}{\log n}=c .
 \]
 \end{theorem}
-Taking $c=1$ answers \href{https://www.erdosproblems.com/66}{problem 66} and the nonzero-limit question in \href{https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md\#JSP-000084}{JSP-000084}. The choice of $A$ depends on $c$ alone. Section~\ref{finish} treats both unordered conventions.
+In the language of additive bases, the theorem gives an asymptotic basis of order two with a prescribed leading coefficient for its representation function. Taking $c=1$ answers \href{https://www.erdosproblems.com/66}{problem 66} and the nonzero-limit question in \href{https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md\#JSP-000084}{JSP-000084}. The choice of $A$ depends on $c$ alone. Section~\ref{finish} treats both unordered conventions.
 
 The natural weight $w(x)=\sqrt{c\log(x+2)/(\pi x)}$ for $x>0$, with $w(0)=0$, gives the right convolution. At $\log n\asymp L$, however, a fixed-target deviation bound of order $\exp(-C\eps^2 L)$ cannot pay for $\exp(L)$ tests as $\eps$ decreases. We arrange that many targets give exactly the same random variable. The price is that several representations can occur together. We will bound both the maximum multiplicity and the total mass carried by repeated entries.
 
-\paragraph{Organization and conventions.}
-Sections 2--6 construct one finite building block. Its three different uses are best distinguished at the outset. The cyclic count fixes the mean, the list of label pairs determines the random test, and counts against previously specified sets control interactions between scales. In Section 7 we first fix the whole schedule of scales, then choose all the building blocks, and only then sample finitely many stages. Sections 8 and 9 work with those same choices. The allowed error in the final limit enters only in the concentration and compactness arguments.
+\subsection{Overview of the proof}
 
-All digit intervals have integer endpoints. In a block of radix $q$, an incoming carry $h$ and an outgoing carry $e$ mean $x+y+h=t+qe$, where $t$ is the target digit. A cyclic count sums over both outputs. When a quantity is estimated uniformly in the incoming carry, we may use that estimate after conditioning on any lower digits. We shall repeatedly use this elementary distinction between a cyclic count and a count at a prescribed output.
+\paragraph{From independent integers to shared decisions.}
+For a fixed $n$, the unordered pairs $\{x,n-x\}$ are disjoint. Sampling integers independently with probabilities close to $w(x)$ therefore suggests a sum of independent indicators, apart from the diagonal. Even a good exponential bound for this sum runs into the difficulty just described. To see why, set $L=\log N$. A bound $2e^{-C\eps^2 L}$ for each of the $N$ targets in $[N,2N)$ gives a sum of bounds $2e^{(1-C\eps^2)L}$. We need a method that works for arbitrarily small fixed $\eps$.
+
+Our construction partitions integers into classes and makes one decision for a whole class. For a target $n$, let $m_{ab}(n)$ count the admissible pairs in classes $a,b$. With decision variables $\xi_a$ the count becomes
+\[
+                   \sum_{a,b}m_{ab}(n)\xi_a\xi_b.
+\]
+Equal matrices give equal counts for every outcome. For comparable summands we will have only $\exp(o(L))$ different matrices. A matrix with a large entry could still fluctuate greatly. The construction bounds both the largest entry and the mass of all entries greater than one. For widely separated summands we use another feature of the same classes. Each fixed class has few possible partners in a suitable weighted sense.
+
+\paragraph{Why the finite construction has several layers.}
+Proposition~\ref{digit} describes one restricted digit. Its support has order $\sqrt q$ at radix $q$, so the average cyclic count is bounded as $q$ grows. A union of parabolas produces approximately the same count at every target. A colouring distinguishes the two possible roots for most index pairs. The two costs are the proportion $O(k/m)$ of rows that may collide and a contribution proportional to $m/k^2$ to the exponent in the number of possible tables, with earlier planes fixed. Setting $m=b^4$ and $k=b^3$ makes these costs $O(b^{-1})$ and $O(b^{-2})$.
+
+A separate condition concerns tests against sets already constructed at smaller widths. We use sixteen planes because the projection estimates in Section~5 allow a sequence of prefix lengths
+\[
+                       4,\ 7,\ 8,\ 9,\ 11,\ 13,\ 16 .
+\]
+The first four coordinates provide a second-moment estimate. The next steps use noncollinear triples, and in the last step a line meets a plane set in boundedly many points. These choices suffice without any assertion of minimality. Sixteen planes give 32 field coordinates. The packed index and each field coordinate need a buffer to control the effect of an overflow. This accounts for the 33 extra digits in Section~\ref{encode}.
+
+\paragraph{Two probability estimates.}
+Section~7 places the digits in consecutive binary blocks. On nearby stages a repeated entry can weigh as much as $G=2^{256d}$, where $d$ measures the number of blocks. Section~8 applies an exponential moment which costs $e^{2G}$ on such entries. The choice
+\[
+              \delta_d=\tfrac14 e^{-G^2}
+                  =\tfrac14\exp(-2^{512d})
+\]
+ensures $d\delta_d e^{2G}\to0$. We can demand this accuracy by making the width threshold for each fixed $d$ sufficiently large.
+
+For distant stages the earlier word occupies only a short part of the later word's top block. This saves a factor in the expected count. A random refinement of the labels controls how many earlier words can meet one later label. Section~9 derives the four bounds needed for a graph estimate. We set aside earlier integers below $\exp(L^{0.80})$ because a direct estimate using later variables alone covers that range. Above it the refinement gives a divisor of at least $\exp(L^{0.96})$. Outside a small exceptional event there are $O(L^{2\cdot0.40})$ selected edges, each of weight at most $L^{0.05}$. Their contribution is $O(L^{0.85})=o(L)$. Section~10 uses both estimates on the same finite set of decisions and then passes to one infinite set.
+
+\subsection{Notation and conventions}
+\begin{center}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}ll@{}}
+\hline
+Symbol & Meaning\\ \hline
+$[q],\,D,\,D_u$ & Digit alphabet, allowed subset, class of label $u$\\
+$\lambda,\,T_q$ & Mean cyclic count and size parameter for the hash\\
+$\mathcal O,\,D_{\rm rad}$ & Ring of radicals and its rank in Section~3\\
+$p,\,m,\,k$ & Field prime, index count and colouring parameter\\
+$\mathcal P,\,f$ & Period and buffer radix in Section~6\\
+$d_j,\,h_j,\,m_j$ & Stage complexity, free width and low word length\\
+$Q_j,\,X_j,\,I_j,\,L_j$ & Column width, stage start, stage interval and $\log X_j$\\
+$\rho_j,\,p_j(x)$ & Allowed proportion and sampling probability\\
+$G,\,\Gamma,\,\kappa$ & Multiplicity bound, decay exponent and column lower bound\\
+$U,\,V,\,R_0$ & Free string counts and top block ratio in Section~9\\
+$\mu,\,\Delta$ & Expected edge count and maximum neighbour mass\\
+\hline
+\end{tabular}
+\end{center}
+The width threshold in Section~7 is denoted by $W_{\min}(d)$. All digit intervals have integer endpoints. In a block of radix $q$, an incoming carry $\iota$ and an outgoing carry $e$ mean $x+y+\iota=t+qe$, where $t$ is the target digit. A cyclic count sums over both outputs. When a quantity is estimated uniformly in the incoming carry, we may use that estimate after conditioning on any lower digits. We shall repeatedly use this elementary distinction between a cyclic count and a count at a prescribed output.
 
 \section{The finite digit}
 Write $[q]=\{0,\ldots,q-1\}$ and let $N_q(P,D;t)$ count ordered pairs in $P\times D$ summing to $t$ modulo $q$. For a labelling $\tau:D\to[q]$ put $D_u=\tau^{-1}(u)$. A table at $t\in[q]$ has entries
@@ -66,7 +113,10 @@ Given $0<\delta<1/2$, there is a constant $C$ such that for every sufficiently l
 \end{align}
 \end{enumerate}
 \end{prop}
-We prove the proposition in Sections~\ref{colour}--\ref{encode}. Throughout, a fixed reduced residue class contains a prime between $X$ and $KX$ for all large $X$, for a constant $K$ depending on the modulus. This follows from the prime number theorem in arithmetic progressions. No uniform estimate in the modulus is needed.
+
+The table records the carry as well as the labels. If both $e=0$ and $e=1$ were possible for the same entry, the next digit would face two different targets. The uniqueness condition in part 1 prevents this branching. The second inequality in part 3 concerns a single class and will control a column of the distant-stage matrix.
+
+We prove the proposition in Sections~\ref{colour}--\ref{encode}. Throughout, a fixed reduced residue class contains a prime between $X$ and $KX$ for all large $X$, for a constant $K$ depending on the modulus. This follows from the prime number theorem in arithmetic progressions \cite{Dav}. No uniform estimate in the modulus is needed.
 
 \section{A colouring for symmetric pairs}\label{colour}
 \begin{lemma}\label{sep}
@@ -75,36 +125,65 @@ Let $\mathcal R$ be a finite set of positive rationals which are squares modulo 
              r^2=\rho z^2,\qquad C(t+r)=C(t-r).
 \]
 \end{lemma}
+
+We use three steps. First lift residues to a lattice on which midpoints are preserved. Then force short relations between digits to hold over the integers. Finally detect too many such relations by the roots of a polynomial over a smaller field.
+
+\subsection{Lifting symmetric pairs}
+\begin{lemma}[Short representatives]\label{lift}
+For the fixed family in Lemma~\ref{sep} there is an order $\mathcal O$ of rank $D_{\rm rad}$ and a reduction $\phi:\mathcal O\to\F_p$ for all sufficiently large admissible primes. Every $\rho$ is $(A_\rho/B_\rho)^2$ in its fraction field. There is a section $v$ of $\phi$ with $\|v(a)\|_\infty\ll p^{1/D_{\rm rad}}$, while nonzero kernel vectors have length $\gg p^{1/D_{\rm rad}}$ in the same norm. Whenever $v(a)+v(b)$ has even coordinates, it equals $2v((a+b)/2)$.
+\end{lemma}
 \begin{proof}
-Choose positive integral representatives $b_1,\ldots,b_s$ of a basis of the square classes generated by $\mathcal R$. In $R=\Z[\sqrt{b_1},\ldots,\sqrt{b_s}]$ use the squarefree monomials in these radicals as coordinates. They form a basis of rank $D=2^s$. Indeed, inductively a square root of the next radicand in the preceding field would be an eigenvector for each sign change. The simultaneous eigenspaces are the individual monomial lines, contradicting independence. Thus each extension doubles the degree and all sign changes act. Write $\rho=(A_\rho/B_\rho)^2$ with $A_\rho\in R$ and $0\ne B_\rho\in\Z$.
+Choose positive integral representatives $b_1,\ldots,b_s$ of a basis of the square classes generated by $\mathcal R$. In $\mathcal O=\Z[\sqrt{b_1},\ldots,\sqrt{b_s}]$ use the squarefree monomials in these radicals as coordinates. They form a basis of rank $D_{\rm rad}=2^s$. Indeed, inductively a square root of the next radicand in the preceding field would be an eigenvector for each sign change. The simultaneous eigenspaces are the individual monomial lines, contradicting independence. Thus each extension doubles the degree and all sign changes act. Write $\rho=(A_\rho/B_\rho)^2$ with $A_\rho\in \mathcal O$ and $0\ne B_\rho\in\Z$.
 
-Each $b_i$ is a product of elements of $\mathcal R$ times a rational square. After excluding the finitely many primes dividing their numerators or denominators, all $b_i$ are nonzero squares modulo the primes under consideration. Choose a reduction $\phi:R\to\F_p$ by evaluating the radicals. For $0\ne v\in\ker\phi$ the nonzero integral norm is divisible by $p$, while each conjugate is $O(\|v\|_\infty)$. Hence $\|v\|_\infty\gg p^{1/D}$. A coordinate box of sufficiently small constant times this side length maps injectively to a subset of size $\gg p$. By the prime cyclic sumset inequality for nonempty sets $|S+T|\ge\min(p,|S|+|T|-1)$ a bounded number of copies covers $\F_p$. Thus all residues have representatives of length $O(p^{1/D})$.
+To see the eigenvector assertion, suppose $x^2=b_i$ in the field generated at the preceding step. Every sign change sends $x$ to $x$ or $-x$. If two different monomials had nonzero coefficients in $x$, changing the sign of a radical appearing in just one of them would contradict this property. Thus $x$ is a rational multiple of one monomial. Squaring contradicts the choice of the basis. The monomials span the ring over $\Z$ since every squared radical is an integer. The same square-class calculation expresses each $\rho$ in the stated form.
+Each $b_i$ is a product of elements of $\mathcal R$ times a rational square. After excluding the finitely many primes dividing their numerators or denominators, all $b_i$ are nonzero squares modulo the primes under consideration. Choose a reduction $\phi:\mathcal O\to\F_p$ by evaluating the radicals. For $0\ne v\in\ker\phi$ the nonzero integral norm is divisible by $p$, while each conjugate is $O(\|v\|_\infty)$. Hence $\|v\|_\infty\gg p^{1/D_{\rm rad}}$. A coordinate box of sufficiently small constant times this side length maps injectively to a subset of size $\gg p$. By the Cauchy--Davenport inequality \cite{Nat} for nonempty sets $|S+T|\ge\min(p,|S|+|T|-1)$ a bounded number of copies covers $\F_p$. Thus all residues have representatives of length $O(p^{1/D_{\rm rad}})$.
 
+More explicitly, the product of the conjugates is integral and fixed by every sign change. Its reduction is zero because one factor vanishes. Its absolute value is between $p$ and $C\|v\|_\infty^{D_{\rm rad}}$ for a nonzero kernel vector. If the image $S$ of the small box has size at least $\gamma p$, then $rS$ has size at least $\min(p,1+r(|S|-1))$. Taking a fixed $r>2/\gamma$ gives the required short lifts by adding $r$ box vectors.
 Choose the shortest Euclidean representative of each residue, breaking ties lexicographically. If the midpoint of two chosen representatives is integral it too is chosen. For each kernel vector $u$, the difference $\|x+u\|^2-\|x\|^2$ is affine in $x$. Equality at the midpoint forces equality at both endpoints, and lexicographic comparisons are translation invariant.
 
 To make the lift explicit, let $v(a)$ be the selected representative. For every $a,b$ with $a+b=2t$, if the coordinates of $v(a)+v(b)$ are all even, the integral midpoint maps to $t$ since $p$ is odd. Thus $v(a)+v(b)=2v(t)$. Translation of all representatives by a common vector preserves this identity and every difference.
 
-Set $d=k^2$. Choose another prime $\ell$ in the same progression with $\ell^d\asymp p^{1/D}$ exceeding the coordinate spans of the representatives. After a common translation, expand each representative in base $\ell$ into $d$ digits $g_i(a)\in R$ with coordinates in $[\ell]$. Record the parity and $\lfloor Wx/\ell\rfloor$ of every digit coordinate $x$, where $W$ is a sufficiently large fixed integer. For a symmetric pair with identical records, digitwise averaging and the midpoint property give
+\end{proof}
+
+\subsection{A relation with no carries}
+\begin{lemma}[Digit relations]\label{liftrel}
+Put $\nu=k^2$. For a prime $\ell$ in the given progression with $\ell^\nu\asymp p^{1/D_{\rm rad}}$ chosen below, there are digit vectors $g(a)\in \mathcal O^\nu$ and a bounded number of preliminary colours. Pairs $t\pm r$ of the same preliminary colour have digit midpoint $g(t)$. If two such pairs at radii $r,z$ satisfy $r^2=\rho z^2$, their digit differences satisfy $B_\rho\Delta_r=\pm A_\rho\Delta_z$ in $\mathcal O^\nu$.
+\end{lemma}
+\begin{proof}
+Set $\nu=k^2$. Choose another prime $\ell$ in the same progression with $\ell^\nu\asymp p^{1/D_{\rm rad}}$ exceeding the coordinate spans of the representatives. After a common translation, expand each representative in base $\ell$ into $\nu$ digits $g_i(a)\in \mathcal O$ with coordinates in $[\ell]$. Record the parity and $\lfloor Wx/\ell\rfloor$ of every digit coordinate $x$, where $W$ is a sufficiently large fixed integer. For a symmetric pair with identical records, digitwise averaging and the midpoint property give
 \[
  g(t+r)+g(t-r)=2g(t),\qquad
  \|\Delta_r\|_\infty<\ell/W,\quad \Delta_r=g(t+r)-g(t-r).
 \]
-Indeed, writing $v(a)+v_0=\sum_{i=0}^{d-1}\ell^ig_i(a)$, take the average of the two digit strings coordinate by coordinate. Parity makes every average integral, and each average still lies between $0$ and $\ell-1$. The resulting string represents $v(t)+v_0$, so uniqueness gives the digit identity. Equality of the interval tags gives the strict bound on the differences.
+Indeed, writing $v(a)+v_0=\sum_{i=0}^{\nu -1}\ell^ig_i(a)$, take the average of the two digit strings coordinate by coordinate. Parity makes every average integral, and each average still lies between $0$ and $\ell-1$. The resulting string represents $v(t)+v_0$, so uniqueness gives the digit identity. Equality of the interval tags gives the strict bound on the differences.
 
-If the two pairs at $z$ and $r$ have this property and $r^2=\rho z^2$, choose a sign so that $\phi(B_\rho)r=\pm\phi(A_\rho)z$. Reassembling $B_\rho\Delta_r\mp A_\rho\Delta_z$ gives a kernel vector of size $O(\ell^d/W)$. Take $W$ large enough to force it to vanish and each digit coordinate to have absolute value less than $\ell$. Successive reductions modulo $\ell$ now give the digitwise identity
+If the two pairs at $z$ and $r$ have this property and $r^2=\rho z^2$, choose a sign so that $\phi(B_\rho)r=\pm\phi(A_\rho)z$. Reassembling $B_\rho\Delta_r\mp A_\rho\Delta_z$ gives a kernel vector of size $O(\ell^\nu /W)$. Take $W$ large enough to force it to vanish and each digit coordinate to have absolute value less than $\ell$. Successive reductions modulo $\ell$ now give the digitwise identity
 \[
                     B_\rho\Delta_r=\pm A_\rho\Delta_z.
 \]
 
-Here is the uniformity needed in the choice of $W$. Take $c_0>0$ with $\|v\|_\infty\ge c_0 p^{1/D}$ for nonzero kernel vectors and $C_0$ with $\ell^d\le C_0p^{1/D}$. Let $M$ bound the sum of the two operator norms of multiplication by $A_\rho$ and $B_\rho$ in the coordinate supremum norm, over the fixed family. Each digit of the relation has norm at most $M\ell/W$, and the reassembled norm is at most $2M\ell^d/W$. Thus $W>\max(M,2MC_0/c_0)$ suffices. The congruence of the reassembled relation follows from $\phi(\sum_i\ell^i\Delta_{r,i})=2r$. These constants are independent of the prime being coloured.
+Here is the uniformity needed in the choice of $W$. Take $c_0>0$ with $\|v\|_\infty\ge c_0 p^{1/D_{\rm rad}}$ for nonzero kernel vectors and $C_0$ with $\ell^\nu \le C_0p^{1/D_{\rm rad}}$. Let $M$ bound the sum of the two operator norms of multiplication by $A_\rho$ and $B_\rho$ in the coordinate supremum norm, over the fixed family. Each digit of the relation has norm at most $M\ell/W$, and the reassembled norm is at most $2M\ell^\nu /W$. Thus $W>\max(M,2MC_0/c_0)$ suffices. The congruence of the reassembled relation follows from $\phi(\sum_i\ell^i\Delta_{r,i})=2r$. These constants are independent of the prime being coloured.
 
-The $D$ signed evaluations $\psi:R\to\F_\ell$ jointly separate residues modulo $\ell$, by orthogonality of the sign matrix and nonvanishing of the radicals. Identify $\F_\ell^d$ linearly with the direct sum of fields of degrees $1,3,\ldots,2k-1$ over $\F_\ell$. Let $F$ be the sum of their field norms. Append $F(2\psi(g(a)))$ for every evaluation. The number of colours is at most $(2W)^{dD}\ell^D=O(p^{1/d})$.
+\end{proof}
 
+\subsection{The polynomial test}
+\begin{lemma}[Odd degrees]\label{odd}
+For an odd prime $\ell$ there is a function $F:\F_\ell^{k^2}\to\F_\ell$ such that, for every $y$ and every $h\ne0$, $F(y+Xh)-F(y-Xh)$ is represented by a nonzero polynomial of degree at most $2k-1$ with zero constant term.
+\end{lemma}
+\begin{proof}
+The identity $\sum_{i=1}^k(2i-1)=k^2$ permits a linear identification with $\bigoplus_{i=1}^k\F_{\ell^{2i-1}}$. Take the sum of the field norms, each down to $\F_\ell$ \cite{LN}. For the component of degree $j$ the norm of $y_j+Xh_j$ is the determinant of $M_{y_j}+XM_{h_j}$, where $M$ denotes multiplication on the field viewed as a vector space. If $h_j=0$ this component cancels. Otherwise $M_{h_j}$ is invertible and the coefficient of $X^j$ in the difference is $2\det M_{h_j}$. For the largest moving degree this coefficient survives in the sum. Evaluation at zero gives the last assertion.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{sep}]
+Refine the colours of Lemma~\ref{liftrel}. For each of the $D_{\rm rad}$ choices of signs of the square roots in $\F_\ell$ there is an evaluation $\psi:\mathcal O\to\F_\ell$. Its matrix, with rows indexed by sign choices and columns by monomials, is the sign character matrix times an invertible diagonal matrix. The character matrix times its transpose is $D_{\rm rad}$ times the identity. Thus the evaluations jointly detect every nonzero coordinate vector modulo $\ell$.
+
+For every evaluation append $F(2\psi(g(a)))$ to the preliminary colour, applying $\psi$ digitwise and using Lemma~\ref{odd}. This costs at most $(2W)^{\nu D_{\rm rad}}\ell^{D_{\rm rad}}=O(p^{1/\nu})$ colours in all.
 Choose $\psi$ with $h=\psi(\Delta_z)\ne0$, possible since $z\ne0$ and the digit differences are smaller than $\ell$. Set $y=2\psi(g(t))$. Each ratio with a collision gives the two roots $\pm\psi(A_\rho)/\psi(B_\rho)$ of
 \[
                          F(y+Xh)-F(y-Xh).
 \]
-For the largest degree $j$ of a moving component the leading term is $2\norm(h_j)X^j$, by the determinant formula for the norm. The polynomial has degree at most $2k-1$ and also vanishes at zero. Distinct ratios remain distinct modulo sufficiently large $\ell$. This leaves at most $k-1$ pairs.
+
+Indeed the two evaluated arguments are $y\pm\psi(\Delta_r)$ by the digit midpoint identity. The relation of Lemma~\ref{liftrel} identifies these, up to interchange, with $y\pm(\psi(A_\rho)/\psi(B_\rho))h$. Exclude primes dividing the fixed denominators and the nonzero differences of the ratios after clearing denominators. The two roots are nonzero, and different $\rho$ give disjoint pairs of roots because their squares differ. Including the root at zero, $s$ collisions give $2s+1\le2k-1$ by Lemma~\ref{odd}.
 \end{proof}
 
 \section{One plane}
@@ -114,13 +193,18 @@ Take $m=b^4$ and $k=b^3$ with $b$ large. We construct sets $E_i\subset\F_p^2$ fo
 \]
 For any fixed $\theta>0$ we will obtain $(1\pm\theta)m$ rows, at most two per ordered label pair, and repeated mass at most $\theta m$. Here $1\pm\theta$ denotes $[1-\theta,1+\theta]$.
 
+\subsection{Balancing the parabolas}
+\begin{lemma}[Unmodified rows]\label{parab}
+For fixed plane lengths one can choose integer slopes $u_i$ and one reduced progression of primes for all planes so that the parabolas $(x,x^2/u_i)$ give $m+O(\sqrt{m\log m})$ rows uniformly in the target. Each ordered index pair contributes at most two.
+\end{lemma}
+\begin{proof}
 Choose signs $\sigma_i$ with
 \[
  \left|\sum_{i+j=s}\sigma_i\sigma_j\right|\le1+4\sqrt{m\log m}
 \]
-for every ordinary sum $s$. Indeed, for independent random signs the off-diagonal unordered pairs at a fixed sum are disjoint, so their products are independent signs. The bound follows by $\cosh t\le e^{t^2/2}$ and a union bound over fewer than $2m$ sums.
+for every ordinary sum $s$. Indeed, for independent random signs the off-diagonal unordered pairs at a fixed sum are disjoint, so their products are independent signs. The exponential moment method \cite{AS} gives the bound by $\cosh t\le e^{t^2/2}$ and a union bound over fewer than $2m$ sums.
 
-Put $u_i=t+i$. Assign each index in all sixteen planes a distinct odd prime marker larger than all plane lengths. In each plane choose a positive $t$ by the Chinese remainder theorem so that $t+i$ equals its marker modulo its square, and all slopes avoid markers of other planes. Each foreign marker excludes at most $m$ residues. The marker of $i$ cannot divide any other slope in its plane. Prescribe $p\equiv1\bmod8$, require $p$ to be $1$ modulo every unmarked odd prime factor of the slopes, and prescribe its quadratic character modulo each marker to be $\sigma_i$. Quadratic reciprocity gives one reduced progression with $\chi_p(u_i)=\sigma_i$ simultaneously.
+Put $u_i=t+i$. Assign each index in all sixteen planes a distinct odd prime marker larger than all plane lengths. In each plane choose a positive $t$ by the Chinese remainder theorem so that $t+i$ equals its marker modulo its square, and all slopes avoid markers of other planes. Each foreign marker excludes at most $m$ residues. The marker of $i$ cannot divide any other slope in its plane. Prescribe $p\equiv1\bmod8$, require $p$ to be $1$ modulo every unmarked odd prime factor of the slopes, and prescribe its quadratic character modulo each marker to be $\sigma_i$. Quadratic reciprocity \cite{IR} gives one reduced progression with $\chi_p(u_i)=\sigma_i$ simultaneously.
 
 Start with the parabolas $(x,x^2/u_i)$. At an ordinary index sum $s=i+j$, put $H=u_i+u_j=2t+s$. For large $p$, $H\ne0$ and the equation becomes
 \[
@@ -128,23 +212,42 @@ Start with the parabolas $(x,x^2/u_i)$. At an ordinary index sum $s=i+j$, put $H
 \]
 There are $1+\sigma_i\sigma_j\chi_p(HY-X^2)$ solutions. Summing separately at $h$ and $h+m$ gives $m+O(\sqrt{m\log m})$ rows.
 
-For clarity, in the sign estimate the diagonal contributes at most one and the remaining sum is twice a sum of $N\le m/2$ independent signs. If $N>0$, its two-sided tail at $4\sqrt{m\log m}$ is at most $2\exp(-2m\log m/N)\le2m^{-4}$. If $N=0$ the estimate is automatic. For a prescribed cyclic sum the two integer sums together have exactly $m$ ordered index pairs, since either index fixes the other.
+In the sign estimate the diagonal contributes at most one and the remaining sum is twice a sum of $N\le m/2$ independent signs. If $N>0$, its two-sided tail at $4\sqrt{m\log m}$ is at most $2\exp(-2m\log m/N)\le2m^{-4}$. If $N=0$ the estimate is automatic. For a prescribed cyclic sum the two integer sums together have exactly $m$ ordered index pairs, since either index fixes the other.
 
+\end{proof}
+
+\subsection{Repairing the origin}
+The origin has a special defect. The same point belongs to every parabola. Deleting it would remove every representation of zero. We restore the rows with distinct points. This also makes every label pair involving one of these points unambiguous.
+\begin{lemma}[Vertical patches]\label{patch}
+There are modifications $E_i$ of the parabolas, of size $p+m-2$ each, giving $m+O(\sqrt{m\log m})$ rows at every target. Their union meets a line in $O_m(1)$ points. Each patch can be given its own label so that a prescribed ordered pair of labels involving a patch gives at most one row, provided the other label specifies its index.
+\end{lemma}
+\begin{proof}
 Delete the origin of each parabola and insert $(0,z_{ij})$ for $j\ne i$, with $z_{ji}=-z_{ij}$. Choose one parameter per unordered pair. Require all signed values to be distinct and nonzero, and all nonzero sums of two signed values to be unique up to order. With $a_i=1/u_i$, exclude every nonidentical equation
 \[
         (a_j-a_l)z+(a_l-a_i)z'+(a_i-a_j)z''=0
 \]
 among signed values. These exclusions are finitely many proper hyperplanes, so are possible for large $p$.
 
-At the origin only opposite patches pair, giving $m-\#\{i:2i\equiv h\bmod m\}$ rows. For $X=0$, $Y\ne0$, only two new rows are possible and none are lost. For $X\ne0$ at most one row is lost in each orientation. A patch on the left requires $z=Y-a_jX^2$. Three such rows would have distinct $j$ and distinct signed values, one of whose underlying variables occurs just once. Eliminating $Y,X^2$ gives an excluded nonidentity. The other orientation is identical. The change away from the origin is therefore bounded. Each $E_i$ has $p+m-2$ points, and their union meets every affine line in $O_m(1)$ points.
-
 The exclusions for the patches impose only finitely many conditions depending on $m$. In the free abelian group on the unordered pairs, a sum of two signed basis vectors is either zero by cancellation or determines its two summands up to order. For $p>4$ this remains true as an identity of linear forms modulo $p$. All unwanted equalities therefore exclude proper hyperplanes. If there are $N$ parameters and $H_0$ excluded hyperplanes, their union has size at most $H_0p^{N-1}<p^N$ for sufficiently large $p$. At target zero, ordinary points would require $x^2H/(u_i u_j)=0$, impossible after deletion. This is why the opposite patches supply precisely the missing off-diagonal rows.
 
-Include $i$ in the label. Identify patches individually and label ordinary points by the colour of $x/u_i$. Two rows with equal labels must use the two ordinary roots at the same indices. At each ordinary sum for which a collision occurs choose one colliding index pair as reference. All other squared radii divided by its squared radius lie in the fixed family
+At the origin only opposite patches pair, giving $m-\#\{i:2i\equiv h\bmod m\}$ rows. For $X=0$, $Y\ne0$, only two new rows are possible and none are lost. For $X\ne0$ at most one row is lost in each orientation. A patch on the left requires $z=Y-a_jX^2$. Three such rows would have distinct $j$ and distinct signed values, one of whose underlying variables occurs just once. Eliminating $Y,X^2$ gives an excluded nonidentity. The other orientation is identical. The change away from the origin is therefore bounded. Each $E_i$ has $p+m-2$ points, and their union meets every affine line in $O_m(1)$ points.
+
+Indeed a nonvertical line intersects each parabola at most twice, a vertical line in at most one ordinary point, and there are only $m(m-1)$ patches. Once a patch and the other index are known, subtraction from the target fixes the other point.
+\end{proof}
+
+\subsection{Controlling repeated rows}
+\begin{lemma}[Collisions in one plane]\label{colplane}
+The modified sets admit $O_m(p^{1/k^2})$ labels, with constants allowed to depend on the fixed slopes. No label pair occurs more than twice at a target. The total number of rows in nonsingleton entries is at most $4k$.
+\end{lemma}
+\begin{proof}
+Include $i$ in the label. Identify patches individually and label ordinary points by the colour of $x/u_i$. Two rows with equal labels must use the two ordinary roots at the same indices. For each ordinary sum $s$, the two roots in the left slope coordinate are symmetric about the same centre $X/(2t+s)$. When a collision occurs, choose one colliding index pair as reference. All other squared radii divided by its squared radius lie in the fixed family
 \[
  (u_j/u_i)/(u_{j'}/u_{i'}),\qquad \sigma_i\sigma_j=\sigma_{i'}\sigma_{j'} .
 \]
-Choose the colouring in advance using all such ratios for all possible reference pairs. Each ratio is a square modulo every sufficiently large prime in the progression. At a collision both radii are nonzero, so the root equation forces equality of the two sign products. With $s$ and the reference fixed, the ratios are distinct since $u_i+u_j$ is fixed. Lemma~\ref{sep} therefore permits fewer than $k$ colliding index pairs per sum, including the reference. This bounds repeated mass by $4k$ over the two sums. The label count is $O(p^{1/k^2})$ with the plane parameters fixed.
+Choose the colouring in advance using all such ratios for all possible reference pairs. Each ratio is a square modulo every sufficiently large prime in the progression, since its character is $(\sigma_i\sigma_j)(\sigma_{i^\prime}\sigma_{j^\prime})=1$. At a collision both radii are nonzero, so the root equation forces equality of the two sign products. With $s$ and the reference fixed, the ratios are distinct since $u_i+u_j$ is fixed. Lemma~\ref{sep} therefore permits fewer than $k$ colliding index pairs per sum, including the reference. This bounds repeated mass by $4k$ over the two sums. The label count is $O(p^{1/k^2})$ with the plane parameters fixed.
+
+\end{proof}
+For the application to Proposition~\ref{digit}, choose $b$ so large that $4k/m=4/b\le\theta$ and that the relative error in Lemma~\ref{patch} is at most $\theta$. We will impose a further lower bound on $b$ in Section~\ref{encode}. All three estimates persist when $p$ is chosen sufficiently large in the common progression.
 
 \section{A simultaneous projection bound}
 Write $V=(\F_p^2)^{16}$. A prefix of length $l$ consists of the first $l$ plane coordinates.
@@ -156,12 +259,38 @@ Suppose $D_i^*\subset\F_p^2$ have size $O(p)$ and meet every line in $O(1)$ poin
 \]
 All implicit constants are uniform over the data with the given bounds.
 \end{lemma}
+
+\subsection{Controlling large fibres}
+Write $H=1+\log p$. For a given prefix length $l$, split $V$ according to the first $l$ coordinates of $U(v-x)$. The mass of a fibre is the sum of $w(x)$ over it. In choosing $U$ it suffices to consider $Ux$ since the partition is unchanged up to a permutation of the fibres.
+
+\begin{lemma}[One map for all tests]\label{fibres}
+One can choose an invertible $U$ with the following properties for all the weights. At depth four each fibre has mass $O(H^3p^8)$. At $l=7,8,9,11,13$ the total weight of ordered noncollinear triples lying in common fibres is $O(H^6p^{48-4l})$. In particular every fibre at these depths has mass
+\[
+                 O\big(p+H^2p^{(48-4l)/3}\big).
+\]
+\end{lemma}
 \begin{proof}
-Write $H=1+\log p$. Take $U$ with independent uniform entries. At depth four the expected sum of squared deviations of fibre masses of the prefix of $Ux$ from their average is at most $\sum w(x)^2=O(p^{16})$, since two distinct points collide with probability $p^{-8}$. At depths $l=7,8,9,11,13$ the expected total weight of ordered noncollinear triples in common fibres is $O(p^{48-4l})$: two independent differences project to zero with probability $p^{-4l}$. Triple weights are products. By Markov's inequality we may impose all six bounds multiplied by $16H^6$ for all functions, while keeping $U$ invertible. Indeed singularity has probability at most $1/(p-1)$ by counting nonzero kernel vectors. Translation and negation permute the fibres.
+Take a matrix with independent uniform entries. Let $M=\sum_x w(x)$ and denote the masses at depth four by $M_a$. Two distinct points fall in the same fibre with probability $p^{-8}$. Expanding the square gives
+\[
+ \E\sum_a(M_a-p^{-8}M)^2
+ =\sum_x w(x)^2+p^{-8}\sum_{x\ne y}w(x)w(y)-p^{-8}M^2
+ \le \sum_x w(x)^2\ll p^{16}.
+\]
+At depth $l$ the $2l$ scalar rows must each annihilate two independent differences for a noncollinear triple to lie in a common fibre. The probability is $p^{-4l}$. Weighting each triple by the product of its three weights gives expectation at most $p^{-4l}M^3$.
 
-Set the first four shifts to zero. Each fibre has mass $O(H^3p^8)$ and at most $O(p^4)$ prefixes pass, giving $O(H^3p^{12})$. In any fibre of mass $M$ with mass at most $B$ on a line, noncollinear triples have mass at least $M(M-B)_+^2$, by excluding first a point and then a line. Taking $B=O(p)$ gives $M\ll p+H^2p^{(48-4l)/3}$ at the remaining depths.
+Apply Markov's inequality at $16H^6$ times each expectation, treating a zero expectation as an automatic bound. The sum of the six failure probabilities over the weights is at most $6/16$. Singularity has probability at most $(p^{32}-1)p^{-32}/(p-1)$ by a union bound over one-dimensional subspaces of the kernel. Thus a common invertible choice exists. The square bound controls each deviation separately and the average mass at depth four is $O(p^8)$.
 
-At depth $l$ choose the next $s$ shifts independently for each prefix, with all extensions sharing them. Here are the steps and bounds $B_l$ for the contribution of one prefix after the new tests, up to fixed factors:
+If a fibre has mass $M'$ with at most $B$ on any line, first choose a point, then a distinct point, then a point off their line. The resulting weight is at least $M'(M'-B)_+^2$. For $M'\ge2B$ this is at least $(M')^3/4$. Taking $B=p\max w$ proves the assertion.
+\end{proof}
+
+\subsection{Six rounds of shifts}
+\begin{proof}[Proof of Lemma~\ref{proj}]
+Fix the map from Lemma~\ref{fibres}. Set the first four shifts to zero. There are at most $\prod_{i=1}^4 |D_i^*|=O(p^4)$ passing prefixes. Their combined mass is $O(H^3p^{12})$, the starting case of the invariant
+\[
+       \text{mass after testing } l \text{ planes}\ \le C_l H^3p^{16-l}
+       \quad\text{for every } w,v .
+\]
+At a step of length $s$, give each prefix of length $l$ an independent uniform vector of $s$ plane shifts. Use this vector for all its extensions. This is triangular since each new shift uses only coordinates already tested. We need a bound $B_l$ on the mass contributed by one prefix after the step. Put $n=16-l-s$. The following entries for $B_l$ are up to fixed factors.
 \[
 \begin{array}{c|rrrrrr}
  l&4&7&8&9&11&13\\
@@ -170,67 +299,155 @@ At depth $l$ choose the next $s$ shifts independently for each prefix, with all 
  B_l&H^2p^9&H^2p^8&H^2p^7&H^2p^5&H^2p^3&1
 \end{array}
 \]
-The first five follow from the preceding bounds. At depth thirteen the triple bound is $O(H^6p^{-4})$. Every line within a prefix varies in some remaining plane after applying $U$, hence only $O(1)$ points pass on it. Apply the triple inequality to the surviving subset with $B=O(1)$.
 
-Inductively the incoming mass is $O(H^3p^{16-l})$. Conditionally on the preceding steps, each surviving point passes with probability $O(p^{-s})$. For fixed $w,v$ the outgoing mass $S$ is a sum of independent variables in $[0,B_l]$, so
+At depth four we use $H^3p^8\le H^2p^9$ eventually. At the next four depths the exponents $(48-4l)/3$ are respectively $20/3,16/3,4,4/3$. Each is at most the corresponding $n$, and $n\ge1$ absorbs the line term $p$. Thus the incoming fibre bound already suffices in the first five rounds.
+
+At depth thirteen the line term would be too large. A nonconstant line in a fibre varies in some remaining plane because $U$ is invertible. All points in the fibre share the last three shifts, so on that line only $O(1)$ points can pass, by the hypothesis on $D_i^*$. The passing subset has mass $O(1)$ on every line and triple weight $O(H^6p^{-4})$. The same triple lower bound now gives $B_{13}=O(1)$.
+
+Given the previous choices, the pass probability is $\prod_{l<i\le l+s} (|D_i^*|/p^2)=O(p^{-s})$. Thus the conditional mean of the outgoing mass $S$ is at most $C'_l H^3p^n$. Points sharing a prefix need not pass independently. Their total is one summand, and the summands for different prefixes are independent. For $0\le X\le B_l$ convexity gives
+\[
+       \E e^{X/B_l}\le 1+(e-1)\E X/B_l
+                      \le \exp((e-1)\E X/B_l).
+\]
+Multiply over the prefixes and use Markov's inequality to get
 \[
  \Pr(S>a)\le\exp(((e-1)\E S-a)/B_l)
 \]
-by the chord bound for the exponential. Taking $a$ a sufficiently large constant times $H^3p^n$ gives probability below $p^{-40}$. Sum over $p^{32}$ translates and all weights and fix the shifts at this step. Six steps prove the result.
+
+Choose $a=C_{l+s}H^3p^n$. Since $B_l\ll H^2p^n$, increasing $C_{l+s}$ makes the exponent at most $-40H$. The bound $p^{-40}$ suffices for all $p^{32}$ translates and at most $H^6$ weights. We can now fix the shifts and repeat with the new invariant. At $l=16$ the power of $p$ is zero, as required.
 \end{proof}
 
 \section{Encoding a digit}\label{encode}
-\begin{proof}[Proof of Proposition~\ref{digit}]
-Fix a sufficiently small $\theta>0$. Choose the sixteen pairs $m_i=b_i^4,k_i=b_i^3$ successively, with an additional size condition below. Write $I=\prod m_i$. Use a common prime progression as above. Fix $f\ge2$ with $1/f\le\theta$. From low to high take a digit of radix $I$ followed by one of radix $f$, then 32 pairs of radices $p,f$. Split the first digit into indices of radices $m_i$ in increasing order of significance. The period is $R=If^{33}p^{32}$. Choose $p\asymp q^{1/32}$ in the progression with $1/\theta\le q/R\le K$ for a fixed $K$, using the prime interval property with upper endpoint $(\theta q/(If^{33}))^{1/32}$.
 
+\subsection{The period and the old tests}
+The first task is to arrange the digits so that the transformed sums used in the plane construction can be read from an ordinary sum. The second is to recover the carry information using only the labels. We keep these two directions separate.
+Fix a sufficiently small $\theta>0$. Choose the sixteen pairs $m_i=b_i^4,k_i=b_i^3$ successively, with an additional size condition below. Write $I=\prod m_i$. Use a common prime progression as above. Fix $f\ge2$ with $1/f\le\theta$. From low to high take a digit of radix $I$ followed by one of radix $f$, then 32 pairs of radices $p,f$. Split the first digit into indices of radices $m_i$ in increasing order of significance. The period is $\mathcal P=If^{33}p^{32}$. Choose $p\asymp q^{1/32}$ in the progression with $1/\theta\le q/\mathcal P\le K$ for a fixed $K$, using the prime interval property with upper endpoint $(\theta q/(If^{33}))^{1/32}$.
+
+A group consists of a low digit and its buffer. In order of increasing significance the radices are
+\[
+      \underbrace{(I,f)}_{\text{packed indices}},
+      \quad \underbrace{(p,f),(p,f),\ldots,(p,f)}_{\text{32 scalar coordinates}}.
+\]
+Only the low digits enter the plane tests. The buffers allow the overflow from one low digit to influence the next one through a single binary choice. Their relative cost in the cyclic estimate will be $O(1/f)$.
 Let $\pi(x)\in V$ collect the 32 base-$p$ digits. For indices $a_i$ and $z=U\pi(x)$ retain $x\in[q]$ precisely when
 \[
                      z_i-f_i(z_{<i})\in E_{i,a_i}\quad(1\le i\le16).
 \]
-Apply Lemma~\ref{proj} with $D_i^*=\bigcup_a E_{i,a}$. For each nonempty old set $P$ push counting measure through $\pi$ and multiply by $\min(1,\sqrt q/|P|)$. Each point has multiplicity at most $KIf^{33}$ and the scaled mass is at most $\sqrt q\ll p^{16}$. Eventually $(\log q)^5\le(\log p)^6$. If $x+y\equiv t\bmod q$ with $y\in P$, subtracting $y$ from $t$ or $t+q$ gives $\pi(x)=v-\pi(y)$ for at most $2^{33}$ choices of $v$ because each coordinate has one incoming borrow. Undoing the scaling gives the first bound of \eqref{old}.
+Apply Lemma~\ref{proj} with $D_i^*=\bigcup_a E_{i,a}$. For each nonempty old set $P$ push counting measure through $\pi$ and multiply by $\min(1,\sqrt q/|P|)$. Each point has multiplicity at most $(K+1)If^{33}$ and the scaled mass is at most $\sqrt q\ll p^{16}$. Eventually $(\log q)^5\le(\log p)^6$. If $x+y\equiv t\bmod q$ with $y\in P$, subtracting $y$ from $t$ or $t+q$ gives $\pi(x)=v-\pi(y)$ for at most $2^{33}$ choices of $v$ because each coordinate has one incoming borrow. Undoing the scaling gives the first bound of \eqref{old}.
 
-\paragraph{Counting leaves.}
-Fix the index sum modulo $I$ and the sum of the transformed vectors. Generate both words one plane at a time. The earlier indices determine the incoming index carry and the preceding vectors determine both shifts. Consequently the next choices are exactly the rows of a single plane. There are between $I(1-\theta)^{16}$ and $I(1+\theta)^{16}$ leaves. Two distinct leaves with equal label pairs first diverge at a repeated local entry. Marking any such level bounds the number of affected leaves by $16\theta(1+\theta)^{15}I$. A prescribed label pair permits at most $2^{16}$ leaves.
+Indeed a scalar digit of $x$ is the corresponding digit of the ordinary target minus the digit of $y$ and a borrow of zero or one, reduced modulo $p$. There are two ordinary targets and at most $2^{32}$ borrow vectors. Counting infeasible borrow vectors only enlarges the upper bound. The free choice of indices in $\bigcup_a E_{i,a}$ is another enlargement, valid for this upper bound.
 
-More explicitly, suppose the two transformed vectors have prescribed sum $Z$, the current index target is $h_i$, and the incoming index carry is $c_i$. At this node the two residual points must sum to
+\subsection{Counting pairs of low digits}
+Call a node a prefix of two index strings and two transformed vectors. A leaf specifies both complete index strings and vectors. A row at a node is marked when its ordered label pair occurs at least twice among the children of that node. A leaf is marked if it uses such a row at any level.
+
+\begin{lemma}[Branches with prescribed sums]\label{tree}
+Fix the sum of the packed indices modulo $I$ and the sum $Z$ of the transformed vectors in $V$. The number of leaves lies between $I(1-\theta)^{16}$ and $I(1+\theta)^{16}$. At most $16\theta(1+\theta)^{15}I$ leaves are marked. A prescribed pair of complete plane label strings gives at most $2^{16}$ leaves, all marked if there is more than one.
+\end{lemma}
+\begin{proof}
+Suppose the two transformed vectors have prescribed sum $Z$, the current index target is $h_i$, and the incoming index carry is $c_i$. At this node the two residual points must sum to
 \[
  Z_i-f_i(z_{<i})-f_i(z'_{<i}),
 \]
 and their indices must sum to $h_i-c_i$ modulo $m_i$. Adding back the two known shifts recovers the transformed coordinates. The chosen indices give the next carry uniquely. After the last level, invert $U$ separately on both vectors. This constructs every pair of low words once, with the terminal index carry retained for the buffer. In particular no extra factor for a choice of index carries occurs in the leaf count.
 
-\paragraph{Carries and cutoff.}
-Write $J=If^{33}$. One period contains $S=J\prod_i(p+m_i-2)$ retained points by triangular inversion, so $S^2/R=(1+o(1))J$. For a fixed sum modulo $R$ enumerate the 33 output bits after the radix-$f$ fillers, including the final bit. The initial carry is zero. A path fixes the required low sums modulo $I$ and $p$, hence also the transformed sum. At a leaf each low digit gives an overflow $d\in\{0,1\}$. For target filler $j$ and output $e$ the equation is
+At level $i$ every node has between $(1-\theta)m_i$ and $(1+\theta)m_i$ children by Lemmas~\ref{parab} and~\ref{patch}. Multiplication gives the leaf count. If the row at level $i$ must be marked, Lemma~\ref{colplane} replaces the upper bound at that level by $\theta m_i$. Summing
+\[
+ \prod_{j<i}\big((1+\theta)m_j\big)\ \cdot\theta m_i\cdot
+ \prod_{j>i}\big((1+\theta)m_j\big)
+\]
+over $i$ gives the marked bound. With the labels prescribed there are at most two choices per level. Two different leaves with the same label strings first diverge at a common node, where both rows are marked.
+\end{proof}
+
+\subsection{The buffer calculation}
+\begin{lemma}[One complete period]\label{buffer}
+Put $J=If^{33}$. The number $S$ of allowed residues in one period satisfies $S^2/\mathcal P=(1+o(1))J$. For every target modulo $\mathcal P$ the cyclic count is $(1+O(\theta))J$ and the number of pairs with a marked leaf is $O(\theta J)$.
+\end{lemma}
+\begin{proof}
+For fixed indices choose the residual point in each plane. Successively adding the shifts recovers the transformed vector, and $U^{-1}$ recovers the scalar digits. No buffer is constrained. There are $I$ index strings and $f^{33}$ buffer strings. Hence
+\[
+ S=J\prod_{i=1}^{16}(p+m_i-2),\qquad
+ \frac{S^2}{\mathcal P}=J\prod_{i=1}^{16}\left(1+\frac{m_i-2}{p}\right)^2
+     =(1+o(1))J .
+\]
+ For a fixed sum modulo $\mathcal P$ enumerate the 33 output bits after the radix-$f$ buffers, including the final bit. The initial carry is zero. A path fixes the required low sums modulo $I$ and $p$, hence also the transformed sum. At a leaf each low digit gives an overflow $d\in\{0,1\}$. For target buffer $j$ and output $e$ the equation is
 \[
                  a+b+d=j+fe,\qquad a,b\in[f].
 \]
+
+For a fixed sum $v$ of two buffer values in $[f]$ there are $\max(0,f-|v-(f-1)|)$ solutions. Substituting $v=j+fe-d$ gives
+\[
+\begin{array}{c|cc}
+ &d=0&d=1\\ \hline
+ e=0 &j+1&j\\
+ e=1 &f-1-j&f-j
+\end{array}
+\]
+including the boundary cases $j=0,f-1$. The crucial point is that changing $d$ changes either count by only one.
 The number of solutions is between $L_e$ and $L_e+1$, where $L_0=j,L_1=f-j-1$. These bounds are independent of the leaf. Summing over paths places the cyclic count between
 \[
        I(1-\theta)^{16}(f-1)^{33}
        \quad\hbox{and}\quad I(1+\theta)^{16}(f+1)^{33}.
 \]
-To see that this counts exactly the desired objects, index the groups by $i=0,\ldots,32$ and put $r_0=I$, $r_i=p$ for $i>0$. Write $s_i,j_i$ for the two target digits, $x_i,y_i$ for the low digits and $a_i,b_i$ for the fillers. With $e_{-1}=0$, the equations are
+To see that this counts exactly the desired objects, index the groups by $i=0,\ldots,32$ and put $r_0=I$, $r_i=p$ for $i>0$. Write $s_i,j_i$ for the two target digits, $x_i,y_i$ for the low digits and $a_i,b_i$ for the buffers. With $e_{-1}=0$, the equations are
 \[
  x_i+y_i+e_{i-1}=s_i+r_i d_i,\qquad
  a_i+b_i+d_i=j_i+f e_i.
 \]
-Multiplying the second equation by $r_i$ and adding cancels $d_i$. Multiplying by the place values and summing then cancels all internal $e_i$, leaving only $Re_{32}$. Conversely ordinary division recovers these equations from any pair at the given modular sum. Once the path is fixed, the tree enumerates the low digits and determines the $d_i$; the filler choices are now independent counting choices. Summing the lower products over paths gives $\prod_i(L_{i,0}+L_{i,1})=(f-1)^{33}$, and replacing each factor by its upper bound gives $(f+1)^{33}$. This argument includes the final overflow and applies unchanged to marked leaves.
+Multiplying the second equation by $r_i$ and adding cancels $d_i$. Multiplying by the place values and summing then cancels all internal $e_i$, leaving only $\mathcal P e_{32}$. Conversely ordinary division recovers these equations from any pair at the given modular sum. Once the path is fixed, the tree enumerates the low digits and determines the $d_i$; the buffer choices are now independent counting choices. Summing the lower products over paths gives $\prod_i(L_{i,0}+L_{i,1})=(f-1)^{33}$, and replacing each factor by its upper bound gives $(f+1)^{33}$. This argument includes the final overflow and applies unchanged to marked leaves.
 
 Marked mass is at most $16\theta(1+\theta)^{15}I(f+1)^{33}$. Thus the two estimates are $(1+O(\theta))J$ and $O(\theta J)$.
 
-Put $\alpha=q/R$. For ordinary sums $t$ and $t+q$ the first summand runs through $[0,t]$ and $[t+1,q-1]$ respectively. In each interval every residue modulo $R$ occurs its length divided by $R$ times, with error at most one. The second summand is forced. Hence the combined count is $(\alpha+O(1))(1+O(\theta))J$, marked mass is $O(\alpha\theta J)$, and $|D|=(\alpha+O(1))S$. Thus $\lambda=\alpha J(1+O(\theta)+o(1))$ is bounded above and at least one. Taking $\theta$ small and then $q$ large gives the desired relative errors.
+\end{proof}
 
-For example, if $N_R(v)$ denotes the cyclic count in one period, an interval of $a$ possible first summands at ordinary sum $v$ contributes between $\lfloor a/R\rfloor N_R(v\bmod R)$ and $\lceil a/R\rceil N_R(v\bmod R)$. Apply this separately with $a=t+1$ and $a=q-1-t$. The bounds on the two cyclic counts are uniform even if their residues differ. Since $1/\alpha\le\theta$, the endpoint loss relative to $\alpha J$ is $O(\theta)$. All constants in these relative errors can be taken absolute, using the fixed powers 16 and 33. Only the threshold in $q$ depends on the plane parameters.
+\subsection{Cutting the period at an arbitrary radix}
+Put $\alpha=q/\mathcal P$. For ordinary sums $t$ and $t+q$ the first summand runs through $[0,t]$ and $[t+1,q-1]$ respectively. In each interval every residue modulo $\mathcal P$ occurs its length divided by $\mathcal P$ times, with error at most one. The second summand is forced. Hence the combined count is $(\alpha+O(1))(1+O(\theta))J$, marked mass is $O(\alpha\theta J)$, and $|D|=(\alpha+O(1))S$. Thus $\lambda=\alpha J(1+O(\theta)+o(1))$ is bounded above and at least one. Taking $\theta$ small and then $q$ large gives the desired relative errors.
 
-\paragraph{Labels and lists.}
-Record the index block, all fillers, the period number, the half indicator $\ind_{2x<q}$, all plane labels and a hash value. Two sums with the same label pair differ by less than $q$, so the output carry is forced. The ordinary sum and the two filler strings determine the path, since $a+b+d=j+fe$ determines $d,e$ for $f\ge2$. A leaf, the period numbers and the fillers recover both integers. This proves the multiplicity bound and shows that all repeated entries were marked.
+For example, if $N_{\mathcal P}(v)$ denotes the cyclic count in one period, an interval of $a$ possible first summands at ordinary sum $v$ contributes between $\lfloor a/\mathcal P\rfloor N_{\mathcal P}(v\bmod \mathcal P)$ and $\lceil a/\mathcal P\rceil N_{\mathcal P}(v\bmod \mathcal P)$. Apply this separately with $a=t+1$ and $a=q-1-t$. The bounds on the two cyclic counts are uniform even if their residues differ. Since $1/\alpha\le\theta$, the endpoint loss relative to $\alpha J$ is $O(\theta)$. All constants in these relative errors can be taken absolute, using the fixed powers 16 and 33. Only the threshold in $q$ depends on the plane parameters.
 
+To check the normalization explicitly, divide the formula for $|D|^2$ by $q=\alpha \mathcal P$. This yields $\lambda=\alpha(S^2/\mathcal P)(1+O(1/\alpha))$. Since $1/\theta\le\alpha\le K$ and $J$ is fixed before $q$ tends to infinity, this both bounds $\lambda$ and allows the additive losses in the two end intervals to be absorbed into $\delta\lambda$.
+
+\subsection{Which data must a label retain?}
+\begin{lemma}[Recovery from labels]\label{recover}
+Before assigning hashes, record the packed index, all buffer values, the period number, the bit $\ind_{2x<q}$ and the plane labels. Given a target modulo $q$, each ordered pair of these records permits at most one output carry and at most $2^{16}$ representations. If there is more than one, every corresponding leaf is marked.
+\end{lemma}
+\begin{proof}
+Two integers in the same half of $[q]$ differ by strictly less than $q/2$. Thus the two candidate sums differ by less than $q$ and, being congruent, coincide. Reduce this ordinary sum modulo the period and read its buffer targets $j_i$. Given the two buffer strings, the relation
+\[
+                f e_i-d_i=a_i+b_i-j_i
+\]
+determines $(e_i,d_i)$ since the four possible left sides $0,-1,f,f-1$ are distinct. Hence all low sums, and by linearity their transformed sum, are known. Lemma~\ref{tree} bounds the number of leaves. Each leaf recovers the two scalar strings by $U^{-1}$, and the buffers and period numbers now determine the integers. The conclusion follows from the first divergence argument in that lemma.
+\end{proof}
+
+\subsection{Refining a label and counting possible tables}
 Assign each retained point an independent uniform hash in $[T_q^2]$. At fixed $P,t$ and hash the hit count is binomial since each retained point has a unique partner. Its mean is at most $C(\log q)^3(1+b)/T_q^2$. Put $a=1+\frac12\log T_q$ and $s=20((\log\log q)^2+b/T_q)$. Eventually $e^a$ times the mean is at most $s$. The exponential moment bound gives failure probability at most $\exp((1-a)s)\le q^{-10}$. Sum over at most $(\log q)^5qT_q^2$ tests. Final labels refine hashes, proving \eqref{old}.
 
-For one target, at most $B_i=2^{34}\prod_{j\le i}(2m_j)$ ordered plane label pairs occur at depth $i$, by counting ordinary sums, paths and prefixes. Store a dictionary of these pairs. Its logarithmic cost is at most $2B_i\log p/k_i^2+O(1)$. Choose $b_i$ successively so that $\sum_i 2B_i/k_i^2<\delta/2$, possible since $m_i/k_i^2=b_i^{-2}$. Total table mass is bounded independently of $q$. List each occurrence by its dictionary indices, carry and auxiliary labels. Apart from hashes these have bounded cost, and hashes cost $O(\log T_q)=o(\log q)$. The list reconstructs all multiplicities and has logarithmic cost at most $\delta\log q$. Relabel the used labels injectively in $[q]$.
+For the moment estimate, if $X$ is the hit count with mean $\mu$, then $\E e^{aX}\le\exp((e^a-1)\mu)$. The inequality $e^a\mu\le s$ follows from $(\log q)^3=o(\sqrt{T_q})$, separately for the constant term and for the coefficient of $b$. Also $(a-1)s\ge10\log q$. There is consequently a simultaneous choice of the hashes. Refinement preserves the carry property and cannot increase repeated mass.
+
+\begin{lemma}[Cost of the dictionaries]\label{dict}
+The plane lengths can be chosen in order so that, for all sufficiently large $q$, at most $q^\delta$ labelled tables occur.
+\end{lemma}
+\begin{proof}
+For a single target, store one dictionary per plane. The dictionary at depth $i$ is the list of different ordered plane label pairs occurring at that depth in the target's representations. There are two ordinary sums and at most $2^{33}$ paths per sum. Along each path there are at most $\prod_{j\le i}(2m_j)$ prefixes through depth $i$. Consequently a dictionary has at most
+\[
+               B_i=2^{34}\prod_{j\le i}(2m_j)
+\]
+entries. Neither the remaining planes nor the number of completions of a prefix enters this bound.
+
+Choose a fixed order on the possible labels, and store each dictionary in this order. By Lemma~\ref{colplane} each entry has at most $C_i p^{2/k_i^2}$ possibilities. The logarithm of the number of dictionaries, including their lengths, is at most
+\[
+               \frac{2B_i}{k_i^2}\log p+O(1).
+\]
+Choose $b_i$ large enough that $2B_i/k_i^2<\delta/32$ in addition to the earlier plane conditions. With previous lengths fixed the left side is a fixed multiple of $b_i^{-2}$. Summing over sixteen planes gives a cost below $(\delta/2)\log q+O(1)$.
+
+Finally store a list with one item for each representation, allowing repetitions. An item specifies the dictionary positions at the sixteen depths, the output carry and the two auxiliary records (indices, buffers, period numbers, half bits and hashes). Apart from the hashes there are boundedly many possibilities once the parameters are fixed. There are at most $T_q^4$ possibilities for the two hashes. The list length is bounded by the uniform cyclic estimate after cutting the period. Its entire logarithmic cost, including its length, is $O(1+\log T_q)=o(\log q)$. Counting occurrences of reconstructed label pairs recovers the table including all multiplicities. The number of tables is therefore at most $q^\delta$.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Proposition~\ref{digit}]
+The cutoff estimate gives the mean and cyclic error. Lemma~\ref{recover} places every repeated entry among the marked pairs bounded by Lemma~\ref{buffer} and the cutoff argument. The old tests were proved first for the full support and then for a hash class, hence also for each label class. Lemma~\ref{dict} gives part 2. Finally at most $|D|\le q$ labels are used, so a single injection into $[q]$ works for all targets.
 \end{proof}
 
 \paragraph{Dependence of constants.}
-For fixed $\delta$, choose $\theta$ first, then the plane lengths in order, then the progression, filler radix and interval constant. This fixes a bound for the number of entries listed with multiplicity. The hash cost can therefore be made an arbitrarily small fraction of $\log q$ by increasing the threshold for $q$. This order matters because the bound for the number of occurrences can depend on all sixteen plane lengths. The weights, the map and the shifts are chosen only after the family of old sets is given, and the estimates are uniform over that family.
+For fixed $\delta$, choose $\theta$ first, then the plane lengths in order, then the progression, buffer radix and interval constant. This fixes a bound for the number of entries listed with multiplicity. The hash cost can therefore be made an arbitrarily small fraction of $\log q$ by increasing the threshold for $q$. This order matters because the bound for the number of occurrences can depend on all sixteen plane lengths. The weights, the map and the shifts are chosen only after the family of old sets is given, and the estimates are uniform over that family.
 
 \section{A common experiment}
 Number binary positions from zero. A stage has parameters $(l,s,a,r)$ where $s=1,2$ and $a,r\ge0$. Put
@@ -239,28 +456,28 @@ Number binary positions from zero. A stage has parameters $(l,s,a,r)$ where $s=1
 \]
 The low $m$ bits consist in order of $as$ restricted blocks of width $l$, one free block of width $h$, and $2r$ restricted blocks of width $h$. Free blocks take every value with the value itself as label. Bits from $m$ upwards are free. A restricted interval always uses the same digit.
 
-Choose rapidly increasing integer thresholds $B(d)\ge d$. Start at $(B(8),1,7,0)$. If $a>0$ replace $(a,r)$ by $(a-1,r+1)$. If $a=0$, move to $(h,1,2d-1,0)$ when $h\ge B(2d)$, and to $(h,2,d-1,0)$ otherwise. Subscripts denote stages starting at zero. Then
+Choose rapidly increasing integer thresholds $W_{\min}(d)\ge d$. Start at $(W_{\min}(8),1,7,0)$. If $a>0$ replace $(a,r)$ by $(a-1,r+1)$. If $a=0$, move to $(h,1,2d-1,0)$ when $h\ge W_{\min}(2d)$, and to $(h,2,d-1,0)$ otherwise. Subscripts denote stages starting at zero. Then
 \[
  m_{j+1}=m_j+h_j,\quad h_j\le h_{j+1}\le2h_j,\quad
- d_jh_j\le m_j<2d_jh_j,\quad l_j\ge B(d_j).
+ d_jh_j\le m_j<2d_jh_j,\quad l_j\ge W_{\min}(d_j).
 \]
 The nondecreasing $d_j$ tends to infinity since otherwise each restart would double $h$. There are at most $2d_j$ blocks. Within a round the free block and a new upper block become restricted while the next group is released. At restart the old free block becomes restricted and the highest one or two groups become free. Thus new boundaries never cut an old restricted block. Between adjacent stages each common piece is either an unchanged restriction or free on at least one side.
 
 Set $Q_j=2^{m_j}$, $X_j=Q_{j+2}$, $I_j=[X_j,X_{j+1})\cap\N$, $L_j=\log X_j$. Then $L_j\asymp d_jh_j$ and $L_{j+1}/L_j=1+O(1/d_j)$. In columns of width $Q_{j+1}$ even $I_j$ starts at column $2^{h_{j+1}}$.
 
-\paragraph{Checking the transitions.}
+\subsection{Checking the transitions}
 The free interval is $[ah,(a+1)h)$ in bit positions. If $a>0$, the new free interval is $[(a-1)h,ah)$, a union of $s$ former short blocks. The old free interval and $[m,m+h)$ are now restricted, with all other restrictions unchanged. If $a=0$, then $m=(2d-1)h$. In both restart cases the new short width is $h$ and the new cut is $2dh$. On doubling $d$ the free interval is $[(2d-1)h,2dh)$. Otherwise it is $[(2d-2)h,2dh)$. Neither operation cuts any old block. Induction now shows that on projecting an earlier word to a later block every earlier restriction it meets lies wholly inside it. At an adjacent transition, if one side has a wider free block we split that side along the other side's boundaries, retaining its full value as the tuple of subvalues.
 
 For the estimates below, $m_{j+2}=m_j+h_j+h_{j+1}$ lies between $d_jh_j$ and $(2d_j+3)h_j$, while $m_{j+3}-m_{j+2}=h_{j+2}\le4h_j$. These imply the scale comparisons above. In particular the ratio $X_{j+1}/X_j=2^{h_{j+2}}$ tends to infinity.
 
-\paragraph{Preparing old tests.}
-For width $w'$ use Proposition~\ref{digit} at $q=2^{w'}$ with accuracy $\delta_d=\frac14\exp(-2^{512d})$. Increase $B(d)$ so that for $w'\ge B(d)$ the proposition holds with $C\le\log\log q$, and $d_j\le\log\log L_j$. Use the largest available $d$ for each width. These are eventual requirements for each fixed $d$.
+\subsection{Preparing old tests}
+For width $w'$ use Proposition~\ref{digit} at $q=2^{w'}$ with accuracy $\delta_d=\frac14\exp(-2^{512d})$. Increase $W_{\min}(d)$ so that for $w'\ge W_{\min}(d)$ the proposition holds with $C\le\log\log q$, and $d_j\le\log\log L_j$. Use the largest available $d$ for each width. These are eventual requirements for each fixed $d$.
 
 For an old stage $i$ and integer $y\ge0$, keep its restrictions and set all free bits at positions $\ge y$ to zero. Project onto the proposed interval, renumbering from its lowest bit. At $y=0$ all free bits vanish. For a new restricted block of width $w'$ supply the projections for $0\le i,y<(w')^2$ when endpoints are old boundaries and the block is not itself an old restriction. Include also $[2^{\lfloor w'/2\rfloor}]$. There are at most $(w')^4+1\le(\log q)^5$ tests. Only strictly shorter restricted intervals occur, so this defines the digits recursively by width. For an actual earlier stage $i<j$, all needed dyadic upper exponents $m_{i+2}<y\le m_{i+3}$ are covered since $i<j\le m_j$ and $y\le m_{j+2}=O(d_jw')<(w')^2$ after increasing thresholds. An unchanged restriction uses its own cyclic bound.
 
-There is no dependence on an unknown digit at the current width. In forming the family for an interval of width $w'$, skip any projection for which a restriction would be cut. Every remaining restriction either fills the whole interval, in which case we skip the test, or has strictly smaller width. Free pieces are known without invoking the construction. Define arbitrary free words below the first threshold, since such widths never occur as actual restrictions. This recursion uses the schedule only through its positions and lengths. The thresholds defining the schedule can be set in advance because Proposition~\ref{digit} is uniform in the test sets. Explicitly, for a later block $h_j\le2w'$, whence $m_{j+2}\le(4d_j+6)w'$. We may impose $B(d)>4d+6$.
+There is no dependence on an unknown digit at the current width. In forming the family for an interval of width $w'$, skip any projection for which a restriction would be cut. Every remaining restriction either fills the whole interval, in which case we skip the test, or has strictly smaller width. Free pieces are known without invoking the construction. Define arbitrary free words below the first threshold, since such widths never occur as actual restrictions. This recursion uses the schedule only through its positions and lengths. The thresholds defining the schedule can be set in advance because Proposition~\ref{digit} is uniform in the test sets. Explicitly, for a later block $h_j\le2w'$, whence $m_{j+2}\le(4d_j+6)w'$. We may impose $W_{\min}(d)>4d+6$.
 
-\paragraph{Sampling.}
+\subsection{Sampling}
 Let $\rho_j$ be the allowed proportion of low words. For each stage, column $\lfloor x/Q_j\rfloor$ and low label tuple use one independent Bernoulli variable of parameter
 \[
                  p_j(x)=w(Q_j\lfloor x/Q_j\rfloor)/\rho_j.
@@ -270,9 +487,12 @@ Retain $x\in I_j$ exactly when its low word is allowed and this variable succeed
 For a word of radix $Q$, each restricted block of radix $q$ contributes $\sqrt{\lambda q}$ choices and each free block contributes its full radix. If $F$ is the product of the free radices, multiplication gives support size $\sqrt{QF}\prod\sqrt\lambda$. The probability estimate follows by dividing the weight at the column start by this support fraction. In particular it uses the original, untruncated probability even at the earliest stage.
 
 \section{Nearby stages}
-Fix $i\le j\le i+1$, and put $d=d_i,L=L_j,Q=Q_j,\delta=\delta_d$. Both intervals consist of full columns of width $Q$, starting at indices at least $\kappa=2^{h_i}$. On raising the earlier cut retain the extra bits as free labels, merely reindexing the variables. Write $F_\nu$ for the number of free strings below the common cut on side $\nu$. Its support size is $\rho_\nu Q=\sqrt{QF_\nu}\prod\sqrt\lambda$, with product over its restrictions.
+Fix $i\le j\le i+1$, and put $d=d_i,L=L_j,Q=Q_j,\delta=\delta_d$. Both intervals consist of full columns of width $Q$, starting at indices at least $\kappa=2^{h_i}$. When raising the earlier cut, retain the extra bits as free labels, merely reindexing the variables. Write $F_\nu$ for the number of free strings below the common cut on side $\nu$. Its support size is $\rho_\nu Q=\sqrt{QF_\nu}\prod\sqrt\lambda$, with product over its restrictions.
 
 For $n=Qs+t$, $0\le t<Q$, column indices satisfy $a+b+e=s$ with output carry $e$. Define the product mean by replacing every variable by its probability even when a variable occurs twice. Write $J_{ij}=(w\ind_{I_i})*(w\ind_{I_j})$.
+
+\subsection{Mean and sampling keys}
+A sampling key consists of the stage, the column and the low label tuple. Every allowed integer belongs to exactly one key. If the two keys coincide, the expectation of their product is $p$, whereas the product mean uses $p^2$. We postpone this case until the equal-column estimate.
 \begin{lemma}\label{mean}
 The product mean equals $J_{ij}(n)+o(L)$ uniformly in $n$.
 \end{lemma}
@@ -281,10 +501,10 @@ An unchanged restriction has its cyclic estimate. If one side is free the cyclic
 \[
                         Q\rho_i\rho_j(1+O(d\delta)).
 \]
-To justify multiplication with carries, let $M_a(t;h,e)$ count the pairs on a block $a$ for target $t$, input $h$ and output $e$. For consecutive blocks of radices $q_a,q_b$ ordinary division gives
+To justify multiplication with carries, let $M_a(t;\iota,e)$ count the pairs on a block $a$ for target $t$, input $\iota$ and output $e$. For consecutive blocks of radices $q_a,q_b$ ordinary division gives
 \[
- M_{ab}(t+q_as;h,e)=
- \sum_{v=0}^1 M_a(t;h,v)M_b(s;v,e).
+ M_{ab}(t+q_as;\iota,e)=
+ \sum_{v=0}^1 M_a(t;\iota,v)M_b(s;v,e).
 \]
 The identity also holds with the labels prescribed, using the appropriate components on each side. Summing first over $e$ propagates uniform lower and upper bounds on the two possible row sums of the second block. Thus with $z$ shared restrictions the factors in the cyclic estimate lie between $(1-\delta)^z$ and $(1+\delta)^z$. Here $z\le 2d$ and $d\delta\to0$.
 
@@ -294,8 +514,9 @@ For a fixed left column the only possible right columns are $s-a,s-a-1$. When bo
 \paragraph{Identity of the variables.}
 Write $Q=H Q_i$. For $x=aQ+bQ_i+r$, with $0\le b<H$ and $0\le r<Q_i$, the old key is $(i,aH+b,\tau_i(r))$, where $\tau_i$ is the old low label tuple. At the new cut it is represented by $(i,a,(b,\tau_i(r)))$. These keys correspond bijectively. In both descriptions its probability is $w((aH+b)Q_i)/\rho_i$. In particular the probability may depend on $b$ within a raised column. Distinct raised columns still use disjoint sets of variables. If an original free block is subdivided, the tuple of its pieces likewise determines the original label exactly.
 
+\subsection{Recording targets and bounding multiplicities}
 \begin{lemma}\label{graphs}
-There are $\exp(o(L))$ distinct tests. For each fixed carry and each fixed pair of columns $a<b$, join the two sampling keys for each representation. Merge parallel edges within this pair of columns, retaining their multiplicity as weight. Put $G=2^{256d}$ and $R=L/(512d)$. Each weight is at most $G$. With each multiplicity multiplied by its endpoint probabilities the total is at most $C_cL$, of which at most $C_cd\delta L$ comes from repeated entries. For any column pair the total is at most $e^{-R}$, and the sum of neighbour probabilities at each vertex is at most $e^{-R}$.
+There are $\exp(o(L))$ distinct tests. For a fixed carry and a fixed ordered pair of columns $(a,b)$, form a bipartite graph with one copy of the left keys and one copy of the right keys. Join the keys of each representation. For $a=b$ the two copies serve only to count entries. Merge parallel edges within this pair of columns, retaining their multiplicity as weight. Put $G=2^{256d}$ and $\Gamma=L/(512d)$. Each weight is at most $G$. Weighting each multiplicity by the product of its endpoint probabilities, the total over the column pairs is at most $C_cL$, of which at most $C_cd\delta L$ comes from repeated entries. For any column pair the total is at most $e^{-\Gamma}$, and the sum of neighbour probabilities at each vertex is at most $e^{-\Gamma}$.
 \end{lemma}
 \begin{proof}
 For an unchanged restriction store two ordinary tables and one bit. Input one uses the preceding cyclic target, with output forced to one when the target is zero. On a free-sided interval store the actual target digits. These intervals have total width $O(h_i)$ since only the two free regions and the added top occur. There are $\exp(O(h_i))$ possible upper sums since $m_{j+3}-m_j=O(h_i)$. Thus log count is $O(d+h_i+\delta L)=o(L)$. The tables compose in digit order and the maps from column labels to actual variables are fixed.
@@ -327,69 +548,140 @@ To spell out the scales in this bound, all restrictions have $\lambda\le\log\log
 \]
 Here $L\le (2d+7)h_i\log 2$, and $d\le\log\log L$. The same calculation with $L/\kappa$ gives the one-pair estimate.
 
+\subsection{A tail bound for a sampled graph}
+\begin{lemma}[Matchings and stars]\label{stars}
 For a simple graph on independently sampled vertices let $H$ count edges with both ends selected, $\mu=\sum_{uv\in E}p_up_v$ and $\Delta=\max_v\sum_{u\sim v}p_u$. For integers $t\ge2$,
 \begin{align}
  \Pr(H>2t^2)&\le(\mu^t+2\mu\Delta^{t-1})/t!,\label{star}\\
  \E[H(H-1)]&\le\mu^2+2\mu\Delta.\label{moment}
 \end{align}
-Indeed, sum over matchings of size $t$ and stars of size $t$, using $\sum_v p_v\sum_{u\sim v}p_u=2\mu$. In their absence the endpoints of a maximal matching cover the selected edges and have degrees less than $t$. For \eqref{moment} separate disjoint and incident pairs.
 
-\begin{prop}\label{near}
-For each fixed $\eta>0$ there are $b_{\eta,c}>0$ and $i_0$ such that for every $i\ge i_0$, $j\in\{i,i+1\}$ and every finite experiment containing both stages, the probability that the ordered stage convolution differs from $J_{ij}$ by more than $\eta L$ at some target is at most $\exp(-b_{\eta,c}L)$.
-\end{prop}
+\end{lemma}
 \begin{proof}
-Fix one record, carry and orientation $a<b$. The pairs of columns are disjoint since $b=s-e-a$. In each pair keep the edge weight only when exactly one edge is hit. By \eqref{moment} and Lemma~\ref{graphs}, the sum of multiple-hit probabilities is at most $3C_cLe^{-R}\le e^{-R/2}$ and the discarded expectation at most $Ge^{-R/2}$. The probability of at least $t$ multiple-hit pairs is at most $e^{-tR/2}$ by independence. Put $t=\lceil2^{20}d\rceil$. By \eqref{star} the probability of more than $2t^2$ hits in any given pair is at most $3e^{-tR}$. There are $\exp(O(h_i))$ pairs. Thus except with probability $\exp(-\Omega(L))$ the actual loss is at most $2t^3G=o(L)$.
+If there is no matching of size $t$ in the selected graph, the endpoints of a maximal matching form a vertex cover of size at most $2(t-1)$. In the absence of a star of size $t$, every vertex has degree at most $t-1$. These two restrictions give at most $2(t-1)^2$ edges.
 
-In fact, let $H_a$ be the number of hits in a column pair and $\mu_a$ its unweighted expectation. Then $\sum_a\mu_a\le C_cL$, $\mu_a\le e^{-R}$, and $H_a\ind_{\{H_a\ge2\}}\le H_a(H_a-1)$. Equation~\eqref{moment} bounds the sum of these expectations by $3e^{-R}\sum_a\mu_a$. The column pairs in this orientation are vertex-disjoint because each belongs to a distinct two-element orbit of the involution $a\mapsto s-e-a$. Hence the probability of at least $t$ multiple-hit pairs is bounded by the $t$th power of the sum of their probabilities divided by $t!$. The choices above give $tR\ge 2048L$ and $\log(t^3G)=O(d+\log d)=o(\log L)$. This also controls the exceptional loss after the union over records.
+A prescribed matching survives with probability equal to the product of its edge probabilities. In the expansion of $\mu^t$ each matching appears $t!$ times. For a star with centre $v$, condition on $v$ being selected and sum the probabilities of all sets of $t$ selected neighbours. Summing over centres gives at most
+\[
+ \frac1{t!}\sum_v p_v\Big(\sum_{u\sim v}p_u\Big)^t
+ \le \frac{\Delta^{t-1}}{t!}\sum_v p_v\sum_{u\sim v}p_u
+ = \frac{2\mu\Delta^{t-1}}{t!}.
+\]
+This proves \eqref{star}. For \eqref{moment}, expand in ordered pairs of distinct edges. Disjoint edges contribute at most $\mu^2$ and incident edges at most $\sum_v p_v(\sum_{u\sim v}p_u)^2\le2\mu\Delta$.
+\end{proof}
 
-The retained unit hits are independent across column pairs with total expectation at most $C_cL$. For fixed $0<\beta<1$ use exponential parameters $\pm a$, $a=\min(1,\beta/(2C_c))$. Since $e^{\pm a}-1\mp a\le a^2$, the probability of deviation by $\beta L$ is at most $2\exp(-a\beta L/2)$. The retained heavier sum $Y$ has independent summands in $[0,G]$ with $\E Y\le C_cd\delta L$. The exponential chord bound at $u=2G$ gives
+\subsection{Unequal columns}
+Fix a record and one carry. For $a<b$ put $b=s-e-a$. In a single stage we consider only this orientation for the moment. For adjacent stages the earlier column is always smaller because the intervals are disjoint unions of whole columns. Within a column pair a \emph{hit} is an edge both of whose endpoints have been selected. Count each edge once for this definition, irrespective of its weight. Let $S$ denote the total weight of hits. In each column pair retain its weight only if there is exactly one hit. Write $S_1$ for the retained sum from edges of weight one and $Y$ for the remaining retained sum.
+
+\begin{lemma}[Loss on truncating to one hit]\label{trunc}
+For $t=\lceil2^{20}d\rceil$ the loss $D_*=S-S_1-Y$ satisfies
+\[
+  \E D_*\le Ge^{-\Gamma/2},\qquad
+  \Pr(D_*>2t^3G)\le e^{-t\Gamma/2}+3\exp(O(h_i)-t\Gamma).
+\]
+In particular the cutoff is $o(L)$ and the failure probability is exponentially small in $L$.
+\end{lemma}
+\begin{proof}
+Let $H_a$ count hits in pair $(a,b)$ and let $\mu_a=\E H_a$. Every weight is at least one. Lemma~\ref{graphs} gives $\sum_a\mu_a\le C_cL$, $\mu_a\le e^{-\Gamma}$ and $\Delta_a\le e^{-\Gamma}$. Hence
+\[
+ \sum_a \E[H_a\ind_{\{H_a\ge2\}}]
+ \le\sum_a(\mu_a^2+2\mu_a\Delta_a)
+ \le 3C_cLe^{-\Gamma}\le e^{-\Gamma/2}
+\]
+by \eqref{moment}. Multiplication by $G$ bounds the lost expectation. The same display bounds the sum of the probabilities of multiple hits.
+
+The column pairs are distinct two-element orbits of the involution $a\mapsto s-e-a$, so they depend on disjoint sets of keys. Summing over subsets of $t$ pairs gives probability at most $e^{-t\Gamma/2}/t!$ that $t$ or more have multiple hits. By \eqref{star} any one pair has more than $2t^2$ hits with probability at most $3e^{-t\Gamma}$. There are $\exp(O(h_i))$ pairs. Outside these events fewer than $t$ pairs lose weight and each loses at most $2t^2G$. Finally $t\Gamma\ge2048L$, $h_i=o(L)$ and $\log(t^3G)=O(d+\log d)=o(\log L)$.
+\end{proof}
+
+\begin{lemma}[Unit and heavier hits]\label{heavy}
+For every fixed $0<\beta<1$ there is $b_{\beta,c}>0$ such that
+\[
+ \Pr\big(|S_1-\E S_1|>\beta L\big)\le 2e^{-b_{\beta,c}L},
+ \qquad \Pr(Y>\beta L)\le e^{-\beta L},\qquad \E Y=o(L).
+\]
+\end{lemma}
+\begin{proof}
+The contribution of one pair to $S_1$ is an indicator. Denote its mean by $q_a$. Independence across pairs gives, for $|v|\le1$,
+\[
+ \E\exp(v(S_1-\E S_1))
+ \le \exp\Big((e^v-1-v)\sum_a q_a\Big)
+ \le \exp(v^2 C_c L).
+\]
+Apply Markov's inequality with $v=\pm\min(1,\beta/(2C_c))$. The exponent after subtraction of $|v|\beta L$ is at most $-|v|\beta L/2$.
+
+Each pair contributes a variable $Y_a\in[0,G]$ to $Y$. Only entries with multiplicity greater than one contribute, so $\E Y\le C_cd\delta L$ by Lemma~\ref{graphs}. Interpolating the exponential between $0$ and $G$ gives $\E e^{uY_a/G}\le 1+(e^u-1)\E Y_a/G$. Multiplication over pairs followed by Markov's inequality with $u=2G$ gives
 \[
  \Pr(Y>\beta L)\le
  \exp\big(((e^u-1)C_cd\delta L-u\beta L)/G\big)\le e^{-\beta L}
 \]
 since $d\delta\exp(2G)\to0$. Its expectation is $o(L)$.
 
-No independence between light and heavy hits in the same pair is needed. The two bounds are applied separately and combined by a union bound. If $S$ is the original weighted sum and $S_1,Y$ are the retained unit and heavy sums, then
+Indeed $d\delta e^{2G}=(d/4)\exp(-G^2+2G)$ tends to zero. This is the only place where the full strength of the chosen digit accuracy is used.
+\end{proof}
+No independence between unit and heavier hits in the same pair is needed. The two bounds are applied separately and combined by a union bound. If $S$ is the original weighted sum and $S_1,Y$ are the retained unit and heavy sums, then
 \[
  |S-\E S|\le (S-S_1-Y)+\E(S-S_1-Y)
        +|S_1-\E S_1|+Y+\E Y.
 \]
 For unequal columns $\E S$ is the product mean. This step does not use that identity on equal columns.
 
-Within one stage there is at most one equal column per carry. Merge distinct labels into unoriented edges of weight at most $2G$. Symmetry of the table at equal columns identifies the two orientations. Deleting loops and merging orientations cannot increase either the sum of endpoint probability products or the neighbour sum in a fixed row. Thus the bounds $e^{-R}$ still hold and \eqref{star} gives an off-diagonal contribution at most $4t^2G=o(L)$ except with probability at most $3e^{-tR}$. For equal labels use the entire cyclic bound at each restriction. At the free block $2x$ has at most two preimages modulo $2^{h_i}$, so even selecting every loop contributes at most $2(2\log L)^{O(d)}=o(L)$. The equal column product mean is $O_c(L/\kappa)$. This deals with the dependence on the diagonal.
+\subsection{Equal columns and the uniform estimate}
+\begin{lemma}[Equal columns]\label{equal}
+For a fixed record and carry the equal-column contribution is $o(L)$ except with probability at most $3e^{-t\Gamma}$. Its product mean is also $o(L)$.
+\end{lemma}
+\begin{proof}
+Within one stage there is at most one equal column per carry. Merge distinct labels into unoriented edges of weight at most $2G$. Symmetry of the table at equal columns identifies the two orientations. Deleting loops and merging orientations cannot increase either the sum of endpoint probability products or the neighbour sum in a fixed row. Thus the bounds $e^{-\Gamma}$ still hold and \eqref{star} gives an off-diagonal contribution at most $4t^2G=o(L)$ except with probability at most $3e^{-t\Gamma}$. For equal labels use the entire cyclic bound at each restriction. At the free block $2x$ has at most two preimages modulo $2^{h_i}$, so even selecting every loop contributes at most $2(2\log L)^{O(d)}=o(L)$. The equal column product mean is $O_c(L/\kappa)$. This deals with the dependence on the diagonal.
 
-Restore both carries and, within a stage, both orders. Choose $\beta$ a sufficiently small multiple of $\eta$. Sum over the $\exp(o(L))$ records and use Lemma~\ref{mean}.
+Here a loop means equality of the sampling keys. It can include different integers with the same label. On each restricted block we bound the sum over all equal labels by the count without label restrictions. On the free block equality of labels forces equality of digit values, giving the congruence with coefficient two. Both bounds hold for either input carry, so their product controls all loops together.
+\end{proof}
+\begin{prop}\label{near}
+For each fixed $\eta>0$ there are $b_{\eta,c}>0$ and $i_0$ such that for every $i\ge i_0$, $j\in\{i,i+1\}$ and every finite experiment containing both stages, the probability that the ordered stage convolution differs from $J_{ij}$ by more than $\eta L$ at some target is at most $\exp(-b_{\eta,c}L)$.
+\end{prop}
+\begin{proof}
+
+Use Lemmas~\ref{trunc} and~\ref{heavy} for each unequal-column sum. The preceding deviation inequality bounds its error by $2\beta L+o(L)$ except on an event of probability $\exp(-\Omega_{\beta,c}(L))$. Lemma~\ref{equal} handles the possible fixed point of the column involution. There are two carries, and within one stage the unequal-column sum is doubled. Thus the total error from the product mean is at most $8\beta L+o(L)$. Choose $\beta=\min(1/2,\eta/16)$. A union bound over the $\exp(o(L))$ records preserves exponential decay. Lemma~\ref{mean} compares each target to its own $J_{ij}$, even when two targets share a record.
 \end{proof}
 
 \section{Distant stages}
-Fix $j$ and put $L=L_j$, $d=d_j$. We bound all earlier stages $i\le j-2$ together. Divide each side into dyadic intervals $[2^{y-1},2^y)$ and $[2^{z-1},2^z)$ respectively. First take $y>Y_0=\lfloor L^{0.80}/\log 2\rfloor$. Every band endpoint is a multiple of the column width on its side. Thus each sampling key, including its stage and column, belongs to just one band. Put
+
+The aim is to bound the contribution from all earlier stages up to $j-2$ with one probability estimate. A label on a new block need not determine a label on an old block. We therefore retain the full sampling keys as vertices and estimate the four counts obtained by fixing either, both or neither of the vertices.
+\subsection{Dyadic rectangles}
+Fix $j$ and put $L=L_j$, $d=d_j$. We bound all earlier stages $i\le j-2$ together. Divide each side into dyadic intervals $[2^{y-1},2^y)$ and $[2^{z-1},2^z)$ respectively. First take $y>Y_0=\lfloor L^{0.80}/\log 2\rfloor$. Here $m_{i+2}<y\le m_{i+3}$ and $m_{j+2}<z\le m_{j+3}$. Every band endpoint is therefore a multiple of the column width on its side. Thus each sampling key, including its stage and column, belongs to just one band. Put
 \[
  U=2^{h_i+y-m_i},\quad V=2^{h_j+z-m_j},\quad
  R_0=2^{(y-m_j)_+-(z-m_j)}.
 \]
 Here $U,V$ count free strings on enlarging the bands to $[0,2^y)$ and $[0,2^z)$ and padding the older words with zeros. The probabilities are at most $s/\sqrt U,s/\sqrt V$ with $s=O_c(\sqrt L)$ by the density formula and the lower band endpoints.
 
-For a fixed sum let $m_{ab}$ be the number of representations between variables $a,b$ in this rectangle. We claim
-\begin{equation}\label{four}
-\begin{aligned}
- \sum_{a,b}m_{ab}&\le B\sqrt{UVR_0},&\sum_b m_{ab}&\le B\sqrt{VR_0},\\
- \sum_a m_{ab}&\le P(1+\sqrt U/T),&m_{ab}&\le P
-\end{aligned}
-\end{equation}
-with $B\le e^{L^{0.10}}$, $P\le L^{0.05}$ and $T\ge e^{L^{0.96}}$.
+Fix one old and one later band. For keys $a,b$ in the respective bands let $\mathcal X_a,\mathcal Y_b$ denote their sets of allowed integers. For a fixed ordinary target $n$ put
+\[
+        m_{ab}=\#\{(x,y')\in\mathcal X_a\times\mathcal Y_b:x+y'=n\}.
+\]
+We shall bound the total, a row, a column and an entry, in that order. The first three control the mean and two neighbour sums. The last controls how many representations one selected edge can generate.
 
-Split at the later low blocks and take its entire top as the last block. In one block of radix $q$, let $u$ count old free choices and let $k$ be the product of $\sqrt\lambda$ over old restrictions there. The old projection $X$ and its zero-free-bit version $X_0$ satisfy
+\subsection{Local counts}
+Split at the later low blocks and take its entire top as the last block. In one block of radix $q$, let $u$ count old free choices and let $k$ be the product of $\sqrt\lambda$ over old restrictions there. The old projection $X$ and its version with all free bits zero $X_0$ satisfy
 \[
  |X|\le k\sqrt{qu},\qquad |X_0|\le k\sqrt q
 \]
 by multiplication, including any clipped free block. Fixing the old variable restricts its projection to a translate of $X_0$. Set $f=1$ for a later restriction, $f=q$ for a free low block and $f=2^{(y-m_j)_+}$ at the top.
 
-For either incoming carry, summing over output carries, the four local bounds in the order of \eqref{four} are
-\[
- bk\sqrt{uf},\qquad bk\sqrt f,\qquad pk(1+\sqrt u/T),\qquad pk ,
-\]
-where $b=O((\log L)L^3)$ and $p=O((\log L)^2)$ are local factors. Indeed on a later free block each old value has at most one partner and fixing the later value leaves at most one pair. At the top there are $u=f$ old values and just one when fixed. For an unchanged restriction the entire cyclic count is at most $(1+\delta_d)\lambda$. For a new restriction apply \eqref{old} to $X$ and $X_0$, absorbing any translation into the target, using the second bound when the later label is fixed. Take $T$ the minimum of the later $T_q$. Every later restriction has width at least $h_j/2$, so $\log T\gg L/(d(\log L)^2)$, eventually exceeding $L^{0.96}$.
+For clarity, each old restriction of radix $r$ contributes $\sqrt{\lambda r}$ choices, each unpinned free bit contributes two and a padded bit contributes one. Factoring out the square root of the whole radix leaves at most $k\sqrt u$. With the free bits set to zero this gives the second inequality. The bits fixed by a key occupy disjoint positions from the old restricted bits, so restoring the fixed free string amounts to an ordinary translation without carries. Imposing the restricted labels can only shrink the resulting set.
 
+Take $T$ to be the minimum of $T_q$ over later restricted blocks. Such a block exists since $d_j\ge8$. Each such block has width at least $h_j/2$, and hence
+\[
+   \log T\gg\frac{L}{d(\log L)^2}\ge L^{0.96}
+\]
+eventually, with the implicit constant absorbed by increasing the threshold.
+
+\begin{lemma}[One block]\label{localfour}
+There are factors $b_*\ge1$ of order $O((\log L)L^3)$ and $p_*\ge1$ of order $O((\log L)^2)$, uniform over the blocks. For each input carry, sum over both output carries. The bounds for unrestricted keys, fixed old key, fixed later key and two fixed keys are respectively
+\[
+ b_*k\sqrt{uf},\qquad b_*k\sqrt f,\qquad
+ p_*k(1+\sqrt u/T),\qquad p_*k .
+\]
+\end{lemma}
+\begin{proof}
+\emph{A new restriction.}
 Here are the four estimates for a fresh restriction in detail. Let $X'$ be the old values left after fixing an old variable and write $D_v$ for a later label class. Since $X'\subseteq X_0+a$ for the fixed free string $a$, both estimates involving $X'$ use the test for $X_0$ with a translated target. Put $B_q=(\log\log q)(\log q)^3$ and $H_q=20(\log\log q)^2$. Uniformly in the local target $t$, including any input carry, we have
 \[
 \begin{aligned}
@@ -399,23 +691,77 @@ Here are the four estimates for a fresh restriction in detail. Let $X'$ be the o
  N_q(X',D_v;t)&\le H_q+20k/T_q.
 \end{aligned}
 \]
-Since $u,k\ge1$ and $T_q\ge T\ge1$, these are the stated local bounds with $f=1$. On a free low block with the later variable unrestricted the two bounds are $|X|\le k\sqrt{qu}$ and $|X_0|\le k\sqrt q$. For the top, the radix is $2^{z-m_j}$ but only $2^{(y-m_j)_+}$ old values can occur. Fixing the old key fixes all of its top bits. This is the source of the gain $R_0$.
 
-The local bounds multiply since lower choices determine the next carry. The products of $u,f$ are $U,VR_0$, respectively. Each old restriction is charged once, so $\prod k\le(2\log L)^{O(d)}$. Each nonconstant term in expanding $\prod(1+\sqrt u/T)$ is at most $\sqrt U/T$. There are at most $2^{2d+1}$ terms. The resulting factors are at most $\exp(O(d\log L))$ and $\exp(O(d\log\log L))$ in the two rows of \eqref{four}, giving the stated bounds.
+Since $k,u\ge1$, take $b_*\ge2B_q$ and $p_*\ge H_q+20$ for all the restricted blocks. This is possible with the stated orders since $\log q\le L$.
 
-For completeness, if $u_\nu,f_\nu,k_\nu$ denote the local quantities, then
+\emph{An unchanged restriction.}
+Both supports are the same digit. All four counts are at most the full cyclic count, which is bounded by $(1+\delta_d)\lambda$. Here $f=u=1$, $k=\sqrt\lambda$ and $\lambda\le 2\log L$. Increasing the two factors covers this case.
+
+\emph{A free low block.}
+Each old value has exactly one partner modulo $q$ before imposing the later key. The first two bounds follow from $|X|$ and $|X_0|$ with $f=q$. Fixing the later key fixes the free value, and the congruence then permits at most one old value.
+
+\emph{The top block.}
+Its radix is $2^{z-m_j}$. Since $m_i\le m_j$, the old top contains only free or padded bits. In this case $k=1$ and $u=f=2^{(y-m_j)_+}$. An unrestricted old value has one partner modulo the top radix, so there are at most $u=\sqrt{uf}$ pairs. If either key is fixed there is at most one pair. The use of $f$ instead of the whole top radix produces the factor $R_0$ below.
+\end{proof}
+
+\subsection{Products and the four simultaneous bounds}
+\begin{lemma}[Multiplication of block bounds]\label{prodfour}
+Let $N$ be the number of later blocks including the top, and put $K_0=\prod_\nu k_\nu$. For each of the four conditions on keys, take the product of the corresponding upper bounds of Lemma~\ref{localfour}. In the same order these products are bounded by
+\[
+ \begin{aligned}
+ b_*^N K_0\sqrt{UVR_0},&\qquad b_*^N K_0\sqrt{VR_0},\\
+ (2p_*)^N K_0(1+\sqrt U/T),&\qquad p_*^N K_0.
+ \end{aligned}
+\]
+\end{lemma}
+\begin{proof}
+The free bit counts satisfy
 \[
  \prod_\nu u_\nu=2^{h_i+y-m_i},\qquad
  \prod_\nu f_\nu=2^{h_j+(y-m_j)_+}=V R_0 .
 \]
-In the first identity each old free bit below $y$ is counted once, including any part crossing the new cut. In the second, only the later free low block and the clipped top contribute. Applying the carry identity to the four fixed or unrestricted sets gives upper bounds for ordinary sums by dropping the final carry restriction. For example, the new-fixed estimate is bounded by
-\[
- p^{2d+1}\Big(\prod_\nu k_\nu\Big)
- \prod_\nu(1+\sqrt{u_\nu}/T)
- \le (2p)^{2d+1}\Big(\prod_\nu k_\nu\Big)(1+\sqrt U/T),
-\]
-where the local factors are chosen at least one. The product of the $k_\nu$ involves at most $2d_i$ old restrictions even if many of them fall inside one later block. No factor depending on the number of intervening stages is needed.
 
+Every old free bit below $y$ is counted exactly once, even when a later boundary splits a free block. On the later side only the low free block and the clipped top contribute. This proves the first two product bounds. For the third we use
+\[
+ \prod_{\nu=1}^N(1+\sqrt{u_\nu}/T)
+ =1+\sum_{\varnothing\ne S\subseteq\{1,\ldots,N\}}
+        T^{-|S|}\sqrt{\prod_{\nu\in S}u_\nu}
+ \le 1+(2^N-1)\sqrt U/T .
+\]
+Every omitted factor $u_\nu$ is at least one, and each nonconstant term contains a factor $1/T$. The fourth product is immediate.
+\end{proof}
+
+\begin{lemma}[A complete rectangle]\label{rect}
+For every ordinary target and every pair of bands as above, there are common bounds
+\begin{equation}\label{four}
+\begin{aligned}
+ \sum_{a,b}m_{ab}&\le B\sqrt{UVR_0},&\sum_b m_{ab}&\le B\sqrt{VR_0},\\
+ \sum_a m_{ab}&\le P(1+\sqrt U/T),&m_{ab}&\le P
+\end{aligned}
+\end{equation}
+with $B\le e^{L^{0.10}}$, $P\le L^{0.05}$ and $T\ge e^{L^{0.96}}$.
+
+\end{lemma}
+\begin{proof}
+Write $C(S,D)$ for the number of pairs in $S\times D$ of ordinary sum $n$. Put $\mathcal X=\bigcup_a\mathcal X_a$ and $\mathcal Y=\bigcup_b\mathcal Y_b$. Each integer determines its stage, column and tuple of labels, so both unions are disjoint. In particular
+\[
+  \sum_{a,b}m_{ab}=C(\mathcal X,\mathcal Y),\qquad
+  \sum_b m_{ab}=C(\mathcal X_a,\mathcal Y),\qquad
+  \sum_a m_{ab}=C(\mathcal X,\mathcal Y_b).
+\]
+This is why summation over the keys introduces no factor for their number.
+
+For each of these counts and for $C(\mathcal X_a,\mathcal Y_b)$, enlarge each side to the Cartesian product of its allowed block projections. Splitting a free block or dropping a band endpoint may add pairs, which is harmless for an upper bound. The congruence modulo $2^z$ is necessary for the ordinary sum. Begin at the bottom with carry zero. At each block the previous choices determine the input carry. Lemma~\ref{localfour} counts all extensions over both outputs, uniformly in that input. Induction gives the product in Lemma~\ref{prodfour} without any additional factor for carry sequences.
+
+There are at most $2d+1$ blocks, including the top. Each old restriction lies in a single later block, so it contributes its $\sqrt\lambda$ only once. Since $d_i\le d$, we get $K_0\le(2\log L)^d$. Thus one may take
+\[
+  B=b_*^{2d+1}(2\log L)^d,\qquad
+  P=(2p_*)^{2d+1}(2\log L)^d .
+\]
+Here $\log B=O(d\log L)=o(L^{0.10})$ and $\log P=O(d\log\log L)=o(\log L)$. These estimates are uniform in the earlier stage and the bands. They give \eqref{four} with the stated bounds.
+\end{proof}
+
+\subsection{From rectangles to a single graph}
 Since $y\le m_{i+3}\le m_{j+1}$ and $z>m_{j+2}$,
 $\sqrt{R_0}\le2^{-h_j/2}\le e^{-L^{0.90}}$. Also $y=O(d_i h_i)$ gives $\log U\gg y/d$, eventually at least $L^{0.78}$, and $\log V\gg L/d$. Join all rectangles into one bipartite graph with one edge per positive entry. Each rectangle contributes at most
 \[
@@ -425,6 +771,7 @@ to the mean and the two neighbour bounds respectively. There are $O(L)$ bands on
 
 Indeed the old band has probability bound $s/\sqrt U$ per vertex, and the later band has bound $s/\sqrt V$. Multiplying the total entry count by both bounds yields the mean estimate. Multiplying a row by the later bound and a column by the old bound gives the two neighbour estimates. Since each pair of sampling keys belongs to a unique rectangle, the maximum entry remains at most $P$ after the union. In \eqref{star} the two negative exponents have orders at least $L^{0.88+0.40}$ and $L^{0.74+0.40}$, both superlinear. Also $2t^2P\le8L^{0.85}$ for large $L$.
 
+\subsection{Very small first summands}
 For $x<Z=2^{Y_0}$ allow every earlier integer. Since $h_j\gg L/d$ and $d\le\log\log L$, eventually $Y_0<h_j/4$. If the lowest block is free, a fixed later key determines $x\bmod 2^{h_j}$ and hence at most one such $x$. If that block is restricted of width $w'$, then $Z\le2^{\lfloor w'/2\rfloor}$. Apply the second bound of \eqref{old} to the extra initial interval, obtaining at most $20((\log\log(2^{w'}))^2+1)\le L^{0.05}$ choices. The full later integer is determined by $x$. At most $Z$ later variables occur, each with probability at most $e^{-L^{0.90}}$. The chance that at least $\lceil L^{0.20}\rceil$ succeed is at most $(Ze^{-L^{0.90}})^{\lceil L^{0.20}\rceil}<e^{-5L}$. Summing over fewer than $2X_{j+1}\le e^{2L}$ targets yields, with $A_i=A\cap I_i$,
 \begin{equation}\label{far}
  \Pr\left(\sup_n\sum_{i\le j-2}(\ind_{A_i}*\ind_{A_j})(n)>10L^{0.85}\right)
@@ -434,7 +781,12 @@ For $x<Z=2^{Y_0}$ allow every earlier integer. Since $h_j\gg L/d$ and $d\le\log\
 The last probability calculation uses only the later variables, whether or not the very small summands would have been selected. For fixed $n$, associate to each $x<Z$ the key of $n-x$ if it is allowed and in the later stage. There are at most $Z$ distinct keys. If fewer than $\lceil L^{0.20}\rceil$ succeed, the number of representations in this part is at most $\lceil L^{0.20}\rceil L^{0.05}$. Otherwise some subset of that many distinct keys succeeds, giving the stated probability by independence. This argument is separate from the graph estimate and the two exceptional events need not be independent.
 
 \section{One set on the whole tail}\label{finish}
-\begin{proof}[Proof of Theorem~\ref{main}]
+
+\subsection{The deterministic comparison}
+\begin{lemma}[Ideal convolution]\label{ideal}
+For $J=w*w$ we have $J(n)=O_c(\log(n+2))$ and $J(n)/\log n\to c$.
+\end{lemma}
+\begin{proof}
 For $0<\alpha\le1/2$, summing $x^{-1/2}$ gives
 \[
  \sum_{1\le x\le\alpha n}w(x)w(n-x)\ll_c\sqrt\alpha\log(n+2).
@@ -444,6 +796,25 @@ Thus $J=w*w$ is $O_c(\log(n+2))$. On $[\alpha n,(1-\alpha)n]$ the ratio $\sqrt{\
  \lim_{n\to\infty}J(n)/\log n=\frac c\pi\int_0^1\frac{du}{\sqrt{u(1-u)}}=c.
 \]
 
+Indeed the endpoint estimate uses $n-x\ge n/2$ on the first interval and $\sum_{x\le\alpha n}x^{-1/2}\le2\sqrt{\alpha n}$. The opposite endpoint is identical by symmetry. The substitution $u=\sin^2 v$ evaluates the integral.
+\end{proof}
+
+\subsection{Uniformity in the finite horizon}
+For an experiment through stage $N$, let $A^{(N)}$ be the selected integers with all later coordinates set to zero. Write $E_j(\eta)$ for the event that all four nearby estimates with tolerance $\eta$ and both distant estimates specified below hold. This event uses only the variables through stage $j$.
+
+\begin{lemma}[One stage at a time]\label{finite}
+For each $\eta>0$ there are $j_0$, $\gamma>0$ and a deterministic sequence $\epsilon_j\to0$ such that whenever $N\ge j\ge j_0$,
+\[
+ \Pr(E_j(\eta)^c)\le 4e^{-\gamma L_{j-1}}+2e^{-2L_{j-1}}.
+\]
+On $E_j(\eta)$ every $n\in I_j$ satisfies
+\[
+       \left|r_{A^{(N)}}(n)/\log n-c\right|\le6\eta+\epsilon_j .
+\]
+The constants and the error sequence are independent of $N$.
+\end{lemma}
+\begin{proof}
+Use Proposition~\ref{near} for $(j,j),(j-1,j),(j-1,j-1),(j-2,j-1)$ and \eqref{far} at $j$ and $j-1$. Their intersection defines $E_j(\eta)$. The union bound gives the probability estimate, since $L_j\ge L_{j-1}$. Write $A=A^{(N)}$ and $A_k=A\cap I_k$.
 For $X_j\le n<X_{j+1}$ the larger summand is at least $n/2$, hence lies in stage $j$ or $j-1$ for large $j$. The nearby contribution is exactly
 \[
  \sum_{k=j-1}^j\big[(\ind_{A_k}*\ind_{A_k})(n)
@@ -453,19 +824,42 @@ The rest is bounded by twice the two distant contributions in \eqref{far}. Every
 \[
                   |r_A(n)-J(n)|\le6\eta\log n+o(\log n).
 \]
-These estimates are uniform up to the last complete stage sampled.
 
-The order of quantifiers in the stage estimates is important. With $\eta$ fixed there are $j_0$ and $\gamma>0$ such that in every finite experiment through stage $N$, for each $j_0\le j\le N$ the probability that any target in $I_j$ violates the preceding comparison is at most
+More precisely the two within-stage errors have coefficient one, the other two coefficient two, and each $L_k\le\log n$. The sum of the two distant errors, including the two orders, is at most $40L_j^{0.85}$. By the endpoint estimate of Lemma~\ref{ideal}, the omitted ideal terms are bounded after normalization by $O_c(\sqrt{X_{j-1}/X_j})$. We can take
 \[
-            4e^{-\gamma L_{j-1}}+2e^{-2L_{j-1}} .
+ \epsilon_j=40L_j^{-0.15}+C_c\sqrt{X_{j-1}/X_j}
+    +\sup_{n\ge X_j}\left|J(n)/\log n-c\right|.
 \]
-Indeed the relevant pairs are $(j,j)$, $(j-1,j)$, $(j-1,j-1)$ and $(j-2,j-1)$, with the two distant bounds at $j,j-1$. They involve no variables above $j$. The deterministic remainder divided by $\log n$ tends uniformly to zero, because the two distant errors are $O(L_j^{-0.15})$ after division, and the omitted ideal part has relative size $O_c(\sqrt{X_{j-1}/X_j})$. This also covers the left endpoint of every stage.
+All three terms tend to zero. No integer above the sampled horizon can occur in a representation of $n<X_{N+1}$.
+\end{proof}
 
-For each integer $r\ge1$ use $\eta=1/(20r)$. Since $L_j$ grows at least linearly, choose increasing $j_r$ so that the sum of all required failure probabilities from stage $j_r-1$ onwards is below $2^{-r-2}$ and the deterministic errors are small enough to ensure
+\subsection{A single set for all accuracies}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix $c>0$ once. The schedule, the digit sets and the labels are now fixed. The following choices of tolerances change only which events are tested. For every integer $r\ge1$ apply Lemma~\ref{finite} with $\eta_r=1/(20r)$ and denote its decay constant by $\gamma_r$. Choose strictly increasing $j_r$ beyond the corresponding starting stages so that
 \[
-              |r_A(n)/\log n-c|\le1/r\qquad(n\ge X_{j_r})
+ \begin{aligned}
+ 6\eta_r+\epsilon_j &\le 1/r\qquad(j\ge j_r),\\
+ \sum_{j\ge j_r}\big(4e^{-\gamma_r L_{j-1}}+2e^{-2L_{j-1}}\big)
+     &<2^{-r-2}.
+ \end{aligned}
 \]
-on the good events. For any finite list of these constraints sample through the stage containing the largest target. Their total failure probability is below one by summing over $r$, with the same digits and variables for all accuracies. Extend the selected set by zeros. Each constraint is closed in $\{0,1\}^{\N}$ and involves only finitely many coordinates. Compactness with coordinate zero fixed to zero gives a common solution. A finite set would have eventually zero convolution, so the set is infinite.
+The second choice is possible because $m_{j+1}-m_j=h_j\ge1$, so $L_j$ grows at least linearly. In particular $j_r$ is chosen before the horizon $N$.
+
+In the space $\Omega=\{\omega\in\{0,1\}^{\N}:\omega_0=0\}$ put
+\[
+ F_{r,n}=\left\{\omega\in\Omega:
+ \left|\frac{\sum_{x=0}^n\omega_x\omega_{n-x}}{\log n}-c\right|
+             \le\frac1r\right\},\qquad n\ge X_{j_r}.
+\]
+Each is a closed cylinder since it uses only positions $0,\ldots,n$. Consider any nonempty finite list of such cylinders. Choose $N$ so that every listed target lies below $X_{N+1}$ and sample once through stage $N$. Let $\mathcal I$ be the set of distinct accuracies $r$ in the list. For each $r\in\mathcal I$ require the events $E_j(\eta_r)$ for $j_r\le j\le N$. The probability that any requirement fails is bounded by
+\[
+       \sum_{r\in\mathcal I}\
+       \sum_{j=j_r}^N\Pr(E_j(\eta_r)^c)
+       \le\sum_{r=1}^\infty 2^{-r-2}=\tfrac14.
+\]
+Each accuracy is charged once, regardless of how many targets were listed for it. The good outcome extended by zeros belongs to every listed cylinder. This establishes the finite intersection property.
+
+By compactness of the product of finite discrete spaces \cite{Munkres}, the closed subspace $\Omega$ is compact. Take $\omega$ in the common intersection and let $A=\{x:\omega_x=1\}$. Given $\eps>0$, choose $r$ with $1/r<\eps$. Membership in $F_{r,n}$ for every $n\ge X_{j_r}$ proves convergence for this same $A$. It consists of positive integers and is infinite because a finite set has eventually zero convolution.
 \end{proof}
 
 \begin{cor}
@@ -498,15 +892,15 @@ The set of representations is finite because every such pair belongs to $[n+1]^2
 \hline
 Argument & Declaration\\
 \hline
-Theorem 1 & \texttt{prescribed\_ncard}\\
-Proposition 2 & \texttt{finite\_digit}\\
+Theorem~\ref{main} & \texttt{prescribed\_ncard}\\
+Proposition~\ref{digit} & \texttt{finite\_digit}\\
 Section 3, symmetric pairs & \texttt{Radicals.ratio\_coloring}\\
 Section 5, simultaneous shifts & \texttt{Remote.projection\_estimate}\\
 Section 6, dictionary bound & \texttt{Digit.Encoding.dictionary\_size}\\
 Section 7, choice of schedule & \texttt{grids}\\
 Section 8, repeated entries & \texttt{Digit.Labeled.repeated\_join\_entry}\\
 Section 8, concentration & \texttt{Experiment.near}\\
-Section 9, four joint counts & \texttt{Remote.product\_table}\\
+Lemma~\ref{prodfour}, product bounds & \texttt{Remote.product\_table}\\
 Section 9, uniform tail & \texttt{Experiment.far}\\
 Section 10, common solution & \texttt{Experiment.limit}\\
 \hline
@@ -517,6 +911,28 @@ The file \texttt{JSP084/Statement.lean} defines the two claims. The theorem \tex
 
 The compactness argument in Section 10 sums failure budgets over the requested accuracies. The formal proof instead chooses an accuracy tending slowly to zero with the stage. Both arguments require bounds uniform in the finite horizon and keep the digit system fixed before imposing the accuracies.
 
+\paragraph{Reading the rectangle proof.}
+Within \texttt{Erdos66/FarLocal}, Lemma~\ref{localfour} uses the estimates in \texttt{RemoteLocal} and \texttt{RemoteProjection}, with the block and top cases in \texttt{RemoteGridSlot} and \texttt{RemoteGridTop}. Lemma~\ref{prodfour} corresponds to \texttt{RemoteProduct}. The passage to disjoint unions in Lemma~\ref{rect} is implemented in \texttt{RemoteAssembly}.
+
 \paragraph{Scope of this version.}
 This exposition was prepared with Codex from the supplied Lean development. The argument uses asymptotic estimates in place of several explicit numerical thresholds. It makes no claim of priority, independent formal verification or peer review.
+
+\begin{thebibliography}{9}
+\bibitem{AS} N. Alon and J. H. Spencer,
+\emph{The Probabilistic Method}, 4th ed., Wiley, 2016.
+\bibitem{Dav} H. Davenport,
+\emph{Multiplicative Number Theory}, 3rd ed., revised by H. L. Montgomery,
+Graduate Texts in Mathematics 74, Springer, 2000.
+\bibitem{IR} K. Ireland and M. Rosen,
+\emph{A Classical Introduction to Modern Number Theory}, 2nd ed.,
+Graduate Texts in Mathematics 84, Springer, 1990.
+\bibitem{LN} R. Lidl and H. Niederreiter,
+\emph{Finite Fields}, 2nd ed., Encyclopedia of Mathematics and its Applications 20,
+Cambridge University Press, 1997.
+\bibitem{Munkres} J. R. Munkres,
+\emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem{Nat} M. B. Nathanson,
+\emph{Additive Number Theory: Inverse Problems and the Geometry of Sumsets},
+Graduate Texts in Mathematics 165, Springer, 1996.
+\end{thebibliography}
 \end{document}
