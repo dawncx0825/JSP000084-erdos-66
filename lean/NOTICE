@@ -1,0 +1,10 @@
+Changes made in this directory: files under Erdos66/ were moved into one
+folder per proof stage and their
+  `import` lines updated; one unused import removed from Erdos66.lean; index
+  files Erdos66/<Stage>.lean added. No declaration or proof was changed.
+
+Files under FormalConjectures/ and FormalConjecturesForMathlib/
+  Apache License 2.0, see licenses/Apache-2.0.txt.
+
+Files under JSP084/ are thin restatements added in this copy. They contain no
+new mathematics.

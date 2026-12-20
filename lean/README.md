@@ -6,6 +6,10 @@ Appendix A lists eleven declarations from the supplied development. All eleven n
 
 The [published reproduction archive](https://github.com/F1Justin/MathLab/releases/tag/erdos-66-limit-v1.0.0) has SHA-256 `796d82f6db2501492fbe5c12793c04f848f955333430def4dd226ba4c49a2950`. All 197 corresponding Lean proof modules in the supplied tree match that archive after removing import lines and trimming surrounding whitespace. The release describes the contributors and terms. The comparison establishes textual correspondence and does not determine priority.
 
-The local audit used Lean 4.35.0 Lake hashes. The supplied build traces matched 216 of 220 source files and all 660 checked compiled outputs. Three of the four changed files matched the archived sources at build time and the differences from those sources were confined to comments. The fourth file was `JSP084/Main.lean`. The existing audit trace reports only `propext`, `Classical.choice` and `Quot.sound` for the main results. The local package link was broken, so the current tree has not been independently rebuilt in this audit.
+The [MIT license](LICENSE) and the original notices in the three files under FormalConjectures and FormalConjecturesForMathlib were restored from the archive. Those three files differ from the supplied refactor only in comments. See [NOTICE](NOTICE) and the [Apache license](licenses/Apache-2.0.txt).
 
-This repository contains the English exposition and verification notes. It does not redistribute the Lean sources or certify a new kernel replay.
+## Reproducing the checks
+
+Run `lake exe cache get` followed by [`./verify.sh`](verify.sh) from this directory. The cache step supplies precompiled dependencies. The project uses Lean 4.35.0. The script builds the project, runs [Audit.lean](JSP084/Audit.lean) with warnings treated as errors and invokes Lean's own kernel replay tool on the four project namespaces.
+
+For version 3, all 220 project modules were built from source in a fresh build directory. Lake completed 4,046 jobs including dependencies. Lean's leanchecker replay completed successfully and its module list matched all 220 source paths. The [eight axiom reports](AXIOMS.txt) list only `propext`, `Classical.choice` and `Quot.sound`. The [statement](JSP084/Statement.lean) and [wrappers](JSP084/Main.lean) specify the count and quantifiers. The checks apply to Lean declarations. The English arguments and their asymptotic estimates require separate mathematical review.

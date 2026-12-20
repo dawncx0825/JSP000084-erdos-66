@@ -1,0 +1,25 @@
+name = "jsp084"
+version = "0.1.0"
+defaultTargets = ["Erdos66", "FormalConjecturesForMathlib", "FormalConjectures", "JSP084"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Erdos66"
+globs = ["Erdos66", "Erdos66.+"]
+
+[[lean_lib]]
+name = "FormalConjecturesForMathlib"
+globs = ["FormalConjecturesForMathlib.+"]
+
+[[lean_lib]]
+name = "FormalConjectures"
+globs = ["FormalConjectures.+"]
+
+[[lean_lib]]
+name = "JSP084"
+globs = ["JSP084.+"]
